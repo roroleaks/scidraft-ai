@@ -1,30 +1,30 @@
 # SciDraft AI 🔬📄
 
 > **AI-Assisted Literature Review Draft Platform**  
-> Transform any biomedical or scientific research topic into a structured, publication-grade academic paper draft with validated **Vancouver (ICMJE)** references, heuristic relevance scoring, study-design classification, and dual PDF exports.
+> Transform any biomedical or scientific research topic into a structured, publication-grade academic paper draft with validated **Vancouver (ICMJE)**, **APA (7th Edition)**, or **Harvard** references, CEBM evidence hierarchy classification, heuristic relevance scoring, and dual Microsoft Word (`.docx`) and Vector PDF exports.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-teal.svg)](LICENSE)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-scidraftai.vercel.app-brightgreen.svg)](https://scidraftai.vercel.app)
 [![Mirror](https://img.shields.io/badge/Mirror-scidraft--ai.vercel.app-teal.svg)](https://scidraft-ai.vercel.app)
 [![Europe PMC](https://img.shields.io/badge/API-Europe%20PMC%20REST-0f6b6b.svg)](https://europepmc.org)
 [![Semantic Scholar](https://img.shields.io/badge/API-Semantic%20Scholar%20Graph-6d28d9.svg)](https://www.semanticscholar.org)
-[![Citation Style](https://img.shields.io/badge/Citations-Vancouver%20%2F%20ICMJE-2e7d32.svg)](https://www.nlm.nih.gov/bsd/uniform_requirements.html)
-[![Dual Engine](https://img.shields.io/badge/Search-Europe%20PMC%20+%20Semantic%20Scholar-0284c7.svg)](#)
-[![Zero Dependencies](https://img.shields.io/badge/Frontend-Vanilla%20JS%20%2F%20Single--File-emerald.svg)](#)
+[![Crossref](https://img.shields.io/badge/API-Crossref%20DOI-92400e.svg)](https://www.crossref.org)
+[![OpenAlex](https://img.shields.io/badge/API-OpenAlex%20Graph-3730a3.svg)](https://openalex.org)
+[![Citation Style](https://img.shields.io/badge/Citations-Vancouver%20%2F%20APA%20%2F%20Harvard-2e7d32.svg)](https://www.nlm.nih.gov/bsd/uniform_requirements.html)
+[![Four Engines](https://img.shields.io/badge/Search-4%20Databases%20Active-0284c7.svg)](#)
+[![Frontend Runtime](https://img.shields.io/badge/Frontend-Vanilla%20JS%20%C2%B7%20Zero%20Build%20%2F%20CDN%20Runtime-emerald.svg)](#)
 
 ---
 
 ## 🌟 Highlights
 
-- **Dual Search Engine Integration**: Concurrently queries both **Europe PMC** (EMBL-EBI) and the **Semantic Scholar Academic Graph** (Allen Institute for AI) with native S2 API key support (`x-api-key`).
-- **Unified Single-Container Workflow**: Automatically unifies cross-engine results, eliminating duplicates by DOI, PMID, and normalized title while merging rich abstracts and direct PDF links.
-- **Source Transparency Badges**: Every paper card and reference citation clearly indicates its origin: `🇪🇺 Europe PMC`, `🎓 Semantic Scholar`, or `🌐 Europe PMC + Semantic Scholar` (cross-verified).
-- **Single-File Zero-Download Architecture**: Fully self-contained client-side application (`index.html`) ready to run in any modern web browser.
-- **Vancouver Citation Compliance**: Strict adherence to National Library of Medicine (NLM) and ICMJE standards with automatic in-text numeric citation linking (`[1]`, `[2]`).
-- **High-Throughput Batched Validation**: Parallel reference verification in batches of 5 with exponential backoff retry and in-memory caching (`⚡`).
-- **Resilient, Actionable Error Handling**: Categorized, non-dismissing alerts for rate limits (HTTP 429), network drops, and zero-match queries with instant retry and parameter reduction.
-- **Dual Publication-Grade PDF Exports**: Download both the full review manuscript and a dedicated references verification table with clean academic typography.
-- **Mobile-Optimized Experience**: Sticky bottom action bar, touch-scrolling stepper, full-width touch targets, and single-page continuous reading on mobile devices.
+- **4-Database Multi-Source Harvesting**: Concurrently queries **Europe PMC** (EMBL-EBI), the **Semantic Scholar Academic Graph** (Allen Institute for AI), the **Crossref DOI Registry** (150M+ records), and the **OpenAlex Knowledge Graph** (250M+ works).
+- **Consensus Deduplication & Cross-Verification**: Automatically merges cross-database candidate records using normalized DOIs, PMIDs, Semantic Scholar IDs, and unicode title fingerprints, awarding multi-source consensus badges (`🌐 Cross-Verified`).
+- **Flexible Evidence Curation**: Interactive **Include / Exclude** toggles and filtering on every harvested paper, backed by a comprehensive **Full Evaluation Modal** inspecting CEBM evidence tiers, clinical findings, and persistent identifiers.
+- **Triple Citation Style Switcher**: Seamlessly switch between **Vancouver (ICMJE pure superscript)**, **APA (7th Edition)**, and **Harvard (Author-Year)** in-text citations and bibliographies.
+- **Publication-Grade Word (`.docx`) & PDF Exports**: Download publication-grade manuscripts complying with academic styling standards (1-inch 1440 dxa margins, Arial typography, 9500 dxa tables, callout blocks, and running headers/footers with copyright).
+- **Rate-Limited Resilient Proxy**: Node.js server with origin-allowlisted, rate-limited `/api/s2` proxy protecting API quotas and enabling offline/local fallback.
+- **Mobile-Optimized Interface**: Sticky bottom action bars on Step 1, Step 3, and Step 4, touch-scrolling stepper, and responsive tables.
 
 ---
 
@@ -32,60 +32,54 @@
 
 ```mermaid
 flowchart TD
-    A["Step 1: Configuration<br/>• Research Topic<br/>• Search Engines (Dual / EPMC / S2)<br/>• S2 API Key Settings<br/>• Year Range & Paper Count"] --> B["Step 2: Dual Retrieval & Validation<br/>• Concurrent Europe PMC + S2 Graph Queries<br/>• Cross-Engine Deduplication & Record Merging<br/>• Parallel Batched Validation (5 at a time)<br/>• In-Memory Caching & Exponential Backoff"]
-    B --> C["Step 3: Diagnostic Analysis<br/>• Unified Container with Source Badges<br/>• Staged Heuristic Relevance (0-100%)<br/>• Study-Design Classifier (RCT, Meta, Cohort)<br/>• Open Access & Direct PDF Links<br/>• Automated Manual Verification Warnings"]
-    C --> D["Step 4: Synthesis & Export<br/>• Full IMRaD Manuscript Generation<br/>• Vancouver Citation Formatting with Source Badges<br/>• Download Review Draft PDF<br/>• Download References & Verification PDF"]
+    A["Step 1: Configuration<br/>• Research Topic<br/>• 4 Databases (Europe PMC, S2, Crossref, OpenAlex)<br/>• S2 API Key Settings<br/>• Year Range & Paper Count"] --> B["Step 2: Concurrent Retrieval & Deduplication<br/>• Parallel 4-Database Concurrent Queries<br/>• Cross-Source Deduplication & Consensus Merging<br/>• Inverted-Index Abstract Reconstruction<br/>• Async Rate-Limited Validation Queue"]
+    B --> C["Step 3: Evidence Curation & Diagnostic Analysis<br/>• Unified Container with Source Badges<br/>• Include / Exclude Curation Toggles<br/>• CEBM Evidence Hierarchy (Levels 1 - 5)<br/>• Full Evidence Evaluation Modal<br/>• Citation Style Switcher (Vancouver, APA, Harvard)"]
+    C --> D["Step 4: IMRaD Synthesis & Multi-Format Export<br/>• Full IMRaD Manuscript Generation (100% Parity)<br/>• Dynamic Citation Mapping (Superscript / Author-Date)<br/>• Download Microsoft Word (.docx)<br/>• Download Review Draft & References PDFs"]
 ```
 
 ---
 
 ## ✨ Features
 
-### 1. 🌐 Dual-Engine Search & Cross-Database Deduplication
-- **Concurrent Querying**: Dispatches search queries to both Europe PMC and Semantic Scholar APIs in parallel.
-- **Cross-Engine Entity Resolution**: Resolves records matching across registered DOIs, PubMed IDs, Semantic Scholar corpus IDs, and normalized titles.
-- **Merged Representation**: Preserves the most comprehensive abstract, merges citation metrics, and flags cross-verified articles with `🌐 Europe PMC + Semantic Scholar`.
-- **Flexible Engine Toggles**: Switch between **Dual Engine (Recommended)**, **Europe PMC Only**, or **Semantic Scholar Only** at will.
-- **Built-In S2 API Key Management**: Pre-configured with dedicated Semantic Scholar credentials, customizable via an in-app settings panel with real-time connectivity testing.
-- Direct querying of millions of biomedical and life sciences records indexed in Europe PMC (MEDLINE, PubMed Central, and preprint repositories).
-- Multi-tier deduplication engine eliminates duplicate records using PMID, registered DOI, or normalized alphanumeric title fingerprints.
+### 1. 🌐 4-Database Concurrent Search & Consensus Deduplication
+- **Multi-Source Architecture**: Dispatches search queries concurrently across Europe PMC, Semantic Scholar, Crossref, and OpenAlex.
+- **OpenAlex Inverted Index Reconstruction**: Reconstructs abstracts from OpenAlex token positions (`abstract_inverted_index`) with exact token ordering.
+- **Crossref JATS XML Stripping**: Cleans XML formatting tags and parses structured date parts and author surnames.
+- **Entity Resolution & Consensus Badges**: Resolves candidate investigations matching across DOIs, PMIDs, or normalized title fingerprints, flagging multi-source consensus records with `🌐 Cross-Verified`.
+- **Database Selection Controls**: Select any combination of databases, or activate all 4 simultaneously via **"✨ Select All (4 Databases)"**.
 
-### 2. ⚡ High-Performance Parallel Batch Validation
-- Validates up to 40 references in controlled **batches of 5 concurrent requests** via `Promise.all`.
-- Live visual progress counters (`"Validating references: 12 of 30 completed (40%)"`).
-- **In-Memory Caching (`VALIDATION_CACHE`)**: Immediate retrieval for previously inspected citations with visual cached indicators (`⚡`).
-- **Exponential Backoff**: Automatic retry (up to 2 retries) with jittered backoff (`400ms` $\rightarrow$ `800ms+`) for HTTP 429 rate limits and transient connection blips.
-- **AbortController Support**: Instant, non-blocking cancellation via the `⏹ Cancel Operation` button.
+### 2. 🔬 Evidence Curation & CEBM Evidence Hierarchy
+- **Individual Inclusion Toggles**: Include or exclude any harvested paper prior to draft synthesis with instant parity enforcement.
+- **Curated Filtering Toolbar**: Filter between `All`, `Included`, and `Excluded` papers, or apply bulk actions (`Include All`, `Exclude Low Relevance (<50%)`).
+- **CEBM Evidence Hierarchy (Levels 1–5)**:
+  - **Level 1**: Systematic Reviews, Meta-Analyses, and Clinical Practice Guidelines.
+  - **Level 2**: Randomized Controlled Trials (RCTs).
+  - **Level 3**: Prospective & Retrospective Cohort and Case-Control Studies.
+  - **Level 4**: Descriptive Case Series, Cross-Sectional Studies, and Reports.
+  - **Level 5**: Narrative Reviews, Study Protocols, and Preclinical/Laboratory Studies.
+- **Comprehensive Evaluation Modal**: Deep-dive modal inspecting relevance breakdowns (title match, abstract match, recency), extracted clinical findings, DOI/PMID links, and multi-style citation previews.
 
-### 3. 📊 Staged Heuristic Relevance Scoring Model
-- Multistage scoring model evaluated across title, abstract, keywords, and metadata:
-  - **Stop-word filtration**: Removes generic and noise words.
-  - **Phrase detection**: Evaluates multi-word conceptual alignment.
-  - **Biomedical synonym expansion**: Expands terms across oncology, genetics, immunology, neurology, and endocrinology.
-  - **MeSH descriptor scoring**: Rewards indexed Medical Subject Headings.
-  - **Recency score**: Grants recency weighting for contemporary findings.
-  - **Diagnostic explanation tags**: Displays badges such as `🎯 High title match`, `🔬 Strong abstract evidence`, `📅 Recent publication`, or `⚠️ Weak match`.
+### 3. 📚 Multi-Style Citation Engine (Vancouver, APA, Harvard)
+- **Vancouver (ICMJE / NLM)**: Pure uppercase superscript citation numbers sitting immediately outside closing punctuation with **no brackets** (e.g., `previous trials.¹,²`) and numbered sequential bibliography.
+- **APA (7th Edition)**: Parenthetical Author-Date citations (e.g., `(Smith et al., 2023)`) and alphabetical bibliography with 0.5-inch hanging indents.
+- **Harvard**: Parenthetical Author-Year citations (e.g., `(Smith et al. 2023)`) with single-quoted titles and publication years following authors.
+- **Anchor Synchronization**: In-text citations reliably navigate to the exact matching bibliography entry across all citation styles.
 
-### 4. 🏷️ Study-Design & Access Classification
-- **Study-Design Categorization**: Classifies studies into **Randomized Controlled Trial (RCT)**, **Systematic Review / Meta-Analysis**, **Cohort Study**, **Case-Control Study**, **Cross-Sectional Study**, **Experimental / Laboratory Study**, or **Review / Editorial**.
-- **Full-Text Availability Badges**: Detects Open Access articles (`🟢 Open Access (PMC Full-Text)`) and provides direct resolver URLs (`https://doi.org/...` or `https://europepmc.org/article/PMC/...`).
+### 4. 📄 Publication-Grade Word (`.docx`) & PDF Exports
+- **Microsoft Word (.docx)**:
+  - 1-inch (`1440 dxa`) margins on all four sides.
+  - Strict `Arial` typography with standardized sizing and line spacing.
+  - Full-width Evidence Synthesis Matrix (`Table 1`) with explicit cell widths totaling `9500 dxa`.
+  - Structured Abstract enclosed in a shaded callout panel with a 3.5pt teal border (`#0D9488`).
+  - Running headers with section titles and running footers with page numbering and `copyrights@Raouf Roshdy2026`.
+- **Vector PDF (.pdf)**:
+  - Review Draft PDF in standard IMRaD structure with true Unicode superscripts.
+  - References Audit PDF featuring cell bounding box calculations, descender safety margins, soft word-breaks for long DOIs, and clickable hyperlink annotations.
 
-### 5. 🛡️ Persistent & Actionable Error Handling
-- Errors never auto-hide or dump user input:
-  - **Inline Topic Alerts**: Validates required inputs with focus restoration.
-  - **HTTP 429 Rate Throttling**: Displays actionable choices to retry immediately or reduce paper count.
-  - **Zero Results**: Recommends broadening the year window or expanding terms to "All time".
-  - **Partial Validation Warnings**: Highlights verified vs. unverified counts with direct PubMed/DOI links.
-
-### 6. 📄 Dual Academic PDF Export
-- **Review Draft PDF**: Formatted in standard academic IMRaD format (Title, Abstract, Keywords, 1. Introduction, 2. Methods, 3. Results, 4. Discussion, 5. Conclusion, References) with running headers and page numbering.
-- **References & Verification PDF**: Dedicated tabular reference audit report containing Vancouver reference entries, study design classifications, access status, heuristic relevance scores, and verification flags.
-
-### 7. 📱 Mobile-First Design
-- **Sticky Bottom Action Bar**: Fast thumb-access to generate drafts or download PDFs without scrolling through dozens of cards.
-- **Horizontally Scrollable Stepper**: Touch-friendly step tracker with auto-centering on the active step.
-- **Single-Page Continuous Scroll**: Removes inner scroll traps for seamless phone reading.
-- **1-Column Selection Controls**: Comfortable tap targets for year and paper count choices.
+### 5. 🛡️ Robust Security & Rate-Limited Proxy
+- **Environment-Backed Secrets**: Semantic Scholar API keys are resolved strictly from `process.env.S2_API_KEY` with no secrets committed to source.
+- **Origin-Allowlisted Proxy (`/api/s2`)**: Enforces CORS domain allowlist (`scidraftai.vercel.app`, `localhost`, `*.vercel.app`) and in-memory IP token bucket rate limiting (45 req/min/IP) with `Retry-After: 60`.
+- **Differentiated Cache-Control**: Serves HTML and SPA routes with `no-cache, must-revalidate` while caching static assets safely.
 
 ---
 
@@ -97,10 +91,10 @@ flowchart TD
    git clone https://github.com/roroleaks/scidraft-ai.git
    cd scidraft-ai
    ```
-2. Double-click `index.html` to open it in Chrome, Edge, Firefox, or Safari.
+2. Open `index.html` in Chrome, Edge, Firefox, or Safari.
 
 ### Option B: Local Node.js Server
-1. Run the lightweight local server:
+1. Run the local server:
    ```bash
    npm start
    # or: node server.js
@@ -110,28 +104,28 @@ flowchart TD
    http://localhost:3000
    ```
 
----
-
-## 📖 Citation Format (Vancouver Style)
-
-SciDraft AI formats all citations in strict compliance with the **Uniform Requirements for Manuscripts Submitted to Biomedical Journals (ICMJE / Vancouver Style)**:
-
-```text
-1. Author AA, Author BB, Author CC, et al. Article Title. Journal Abbreviation. Year;Volume(Issue):Pages. doi:10.xxxx/xxxx. PMID: xxxxxxxx.
+### Option C: Run Automated Test Suite
+Run the 8-suite automated test battery:
+```bash
+npm test
 ```
-
-- In-text references are dynamically mapped and numbered in order of first appearance: `[1]`, `[2]`, `[3]`.
-- Up to 6 authors are listed; studies with more than 6 authors are truncated with `et al.` per NLM guidelines.
 
 ---
 
 ## 🛠️ Technology Stack
 
-- **Frontend**: HTML5, Embedded CSS, Vanilla ES6+ JavaScript (Zero frameworks, zero bundlers).
-- **Typography & Styling**: Modern responsive academic UI with custom AIMed theme palette.
-- **External Libraries (via CDN)**:
+- **Frontend Core**: HTML5, Embedded CSS, Vanilla ES6+ JavaScript (`lib/core.js`), Zero build tools, Zero npm runtime bundle.
+- **External Client Libraries (via CDN)**:
   - [jsPDF 2.5.1](https://cdnjs.com/libraries/jspdf): Client-side vector PDF document generation.
-- **APIs**: [Europe PMC REST Web Service](https://europepmc.org/RestfulWebService) (EMBL-EBI).
+  - [docx 8.5.0](https://cdn.jsdelivr.net/npm/docx@8.5.0): Academic Microsoft Word (`.docx`) document generation.
+- **Backend & Serverless**:
+  - Node.js `http` server (`server.js`) with SPA routing, 404 differentiation, and asset caching.
+  - Vercel Serverless Function proxy (`api/s2.js`) with origin allowlisting and IP rate limiting.
+- **APIs**:
+  - [Europe PMC REST Web Service](https://europepmc.org/RestfulWebService) (EMBL-EBI)
+  - [Semantic Scholar Academic Graph API](https://www.semanticscholar.org/product/api) (Allen Institute for AI)
+  - [Crossref REST API](https://api.crossref.org)
+  - [OpenAlex API](https://openalex.org)
 
 ---
 

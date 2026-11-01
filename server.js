@@ -16,6 +16,19 @@ const MIME_TYPES = {
   '.webmanifest': 'application/manifest+json'
 };
 
+function getCacheControl(ext, filePath) {
+  const baseName = path.basename(filePath).toLowerCase();
+  // T-07: Do not cache HTML, manifests, or SPA entries
+  if (ext === '.html' || baseName === 'manifest.json' || baseName === 'index.html') {
+    return 'no-cache, no-store, must-revalidate';
+  }
+  // Cache images and static media longer
+  if (['.jpg', '.jpeg', '.png', '.ico', '.svg', '.gif'].includes(ext)) {
+    return 'public, max-age=86400';
+  }
+  return 'public, max-age=3600';
+}
+
 function handler(req, res) {
   let reqPath = req.url.split('?')[0];
   if (reqPath === '/api/s2') {
@@ -31,24 +44,37 @@ function handler(req, res) {
   fs.readFile(filePath, (err, content) => {
     if (err) {
       if (err.code === 'ENOENT') {
-        // Fallback to index.html
+        // T-06: For paths with file extensions, return true 404; only fall back to index.html for SPA route navigation
+        if (ext) {
+          res.writeHead(404, {
+            'Content-Type': 'text/plain; charset=utf-8',
+            'Cache-Control': 'no-cache, no-store'
+          });
+          res.end('404 Not Found');
+          return;
+        }
+
+        // SPA route fallback (no file extension)
         fs.readFile(path.join(__dirname, 'index.html'), (err2, indexContent) => {
           if (err2) {
-            res.writeHead(404, { 'Content-Type': 'text/plain' });
+            res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-cache' });
             res.end('404 Not Found');
           } else {
-            res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+            res.writeHead(200, {
+              'Content-Type': 'text/html; charset=utf-8',
+              'Cache-Control': 'no-cache, no-store, must-revalidate'
+            });
             res.end(indexContent);
           }
         });
       } else {
-        res.writeHead(500, { 'Content-Type': 'text/plain' });
+        res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
         res.end('500 Server Error: ' + err.code);
       }
     } else {
       res.writeHead(200, {
         'Content-Type': contentType,
-        'Cache-Control': 'public, max-age=3600'
+        'Cache-Control': getCacheControl(ext, filePath)
       });
       res.end(content);
     }

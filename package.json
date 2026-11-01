@@ -1,18 +1,25 @@
 {
   "name": "scidraft-ai",
   "version": "2.0.0",
-  "description": "AI-Assisted Literature Review Draft Platform powered by Europe PMC REST API with Vancouver citations, study classification, and PDF export.",
+  "description": "AI-Assisted Literature Review Draft Platform powered by Europe PMC, Semantic Scholar, Crossref, and OpenAlex with Vancouver, APA, and Harvard citations, study classification, and Word/PDF export.",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "test": "node --test \"test/test_*.js\""
   },
   "keywords": [
     "europe-pmc",
+    "semantic-scholar",
+    "crossref",
+    "openalex",
     "literature-review",
     "scientific-writing",
     "vancouver-style",
+    "apa-style",
+    "harvard-style",
     "icmje",
     "medical-research",
     "academic-writing",
+    "docx-export",
     "pdf-export"
   ],
   "author": "Dr. Raouf Roshdy",
