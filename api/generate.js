@@ -35,7 +35,44 @@ function extractJsonPayload(rawText) {
   return JSON.parse(slice);
 }
 
+function makeProviderError(providerName, res) {
+  const err = new Error(`${providerName} HTTP ${res.status}`);
+  err.status = res.status === 429 ? 429 : 502;
+  err.providerStatus = res.status;
+  const ra = res.headers && typeof res.headers.get === 'function' ? res.headers.get('retry-after') : null;
+  const raSec = ra != null ? parseFloat(ra) : NaN;
+  if (Number.isFinite(raSec) && raSec >= 0) err.retryAfterSec = raSec;
+  return err;
+}
+
+const sleepMs = ms => new Promise(r => setTimeout(r, ms));
+
+// Retries provider rate limits (429) and transient 5xx inside a fixed time budget so a
+// single short burst does not fail the whole request.
 async function callLLMProvider(systemPrompt, userPrompt, opts = {}) {
+  const maxAttempts = opts.maxAttempts || 3;
+  const deadline = Date.now() + (Number.isFinite(opts.budgetMs) ? opts.budgetMs : 40000);
+  let lastErr;
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      const remaining = deadline - Date.now();
+      return await callLLMProviderOnce(systemPrompt, userPrompt, { ...opts, timeoutMs: Math.min(30000, remaining) });
+    } catch (err) {
+      lastErr = err;
+      const retryable = err && (err.providerStatus === 429 || (err.providerStatus >= 500 && err.providerStatus < 600));
+      if (!retryable || attempt === maxAttempts) throw err;
+      const waitMs = Math.min(
+        Number.isFinite(err.retryAfterSec) ? err.retryAfterSec * 1000 + 250 : 2000 * attempt,
+        15000
+      );
+      if (Date.now() + waitMs > deadline) throw err;
+      await (opts.sleep || sleepMs)(waitMs);
+    }
+  }
+  throw lastErr;
+}
+
+async function callLLMProviderOnce(systemPrompt, userPrompt, opts = {}) {
   const env = opts.env || process.env;
   const cfg = getLLMConfig(env);
   if (!cfg.apiKey) {
@@ -47,7 +84,8 @@ async function callLLMProvider(systemPrompt, userPrompt, opts = {}) {
   const fetchFn = opts.fetchImpl || (typeof fetch === 'function' ? fetch : null);
   if (!fetchFn) throw new Error('Fetch implementation unavailable');
 
-  const signal = opts.signal || (typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(45000) : undefined);
+  const perCallMs = Math.max(5000, Math.min(30000, Number(opts.timeoutMs) || 30000));
+  const signal = opts.signal || (typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(perCallMs) : undefined);
 
   if (cfg.provider === 'anthropic') {
     const url = (cfg.baseUrl || 'https://api.anthropic.com') + '/v1/messages';
@@ -67,7 +105,7 @@ async function callLLMProvider(systemPrompt, userPrompt, opts = {}) {
         messages: [{ role: 'user', content: userPrompt }]
       })
     });
-    if (!res.ok) throw new Error(`Anthropic HTTP ${res.status}`);
+    if (!res.ok) throw makeProviderError('Anthropic', res);
     const data = await res.json();
     return (data.content || []).map(c => c.text || '').join('\n');
   }
@@ -89,7 +127,7 @@ async function callLLMProvider(systemPrompt, userPrompt, opts = {}) {
         }
       })
     });
-    if (!res.ok) throw new Error(`Gemini HTTP ${res.status}`);
+    if (!res.ok) throw makeProviderError('Gemini', res);
     const data = await res.json();
     return data.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('\n') || '';
   }
@@ -106,6 +144,7 @@ async function callLLMProvider(systemPrompt, userPrompt, opts = {}) {
     body: JSON.stringify({
       model: cfg.model,
       temperature: 0.2,
+      max_tokens: opts.maxTokens || 4000,
       response_format: { type: 'json_object' },
       messages: [
         { role: 'system', content: systemPrompt },
@@ -113,7 +152,7 @@ async function callLLMProvider(systemPrompt, userPrompt, opts = {}) {
       ]
     })
   });
-  if (!res.ok) throw new Error(`OpenAI HTTP ${res.status}`);
+  if (!res.ok) throw makeProviderError('LLM provider', res);
   const data = await res.json();
   return data.choices?.[0]?.message?.content || '';
 }
@@ -122,7 +161,8 @@ function buildExtractionPrompt(papers) {
   const systemPrompt = [
     'You are a biomedical evidence extraction engine.',
     'Extract structured facts ONLY from the provided paper titles, abstracts, and metadata.',
-    'Never invent sample sizes, metrics, confidence intervals, or conclusions not present in the source text.',
+    'Never invent sample sizes, metrics, confidence intervals, or conclusions not present in the source text. Use null when a field is not reported. authors_conclusion must paraphrase the stated results/conclusion, never the study aim. Keep the authors\' own caveats (e.g. exploratory, single-centre, no external validation).',
+    'You MUST return exactly one object for EVERY paper provided (same count, same order), each carrying its refId.',
     'Return strict JSON: { "extractions": [ ... ] } with one object per paper in the exact order provided.',
     'Each object must have keys: refId (integer 1..N), design, population_setting, n, model_type, validation_type, outcome, key_metric_with_ci, risk_of_bias_notes, authors_conclusion, verbatim_supporting_sentence.'
   ].join(' ');
@@ -135,55 +175,73 @@ function buildExtractionPrompt(papers) {
     journal: p.journalAbbrev || p.journal || '',
     pubTypes: Array.isArray(p.pubTypes) ? p.pubTypes : (p.pubType ? [p.pubType] : []),
     title: p.title || '',
-    abstract: String(p.abstract || '').slice(0, 1400)
+    abstract: String(p.abstract || '').slice(0, 2400)
   }));
 
   const userPrompt = `Extract structured evidence JSON for these ${compactPapers.length} papers:\n${JSON.stringify(compactPapers, null, 2)}`;
   return { systemPrompt, userPrompt };
 }
 
+const EVIDENCE_RULES = [
+  'EVIDENCE-HANDLING RULES (apply to every sentence):',
+  '6. Weigh evidence by design. Randomized trials and systematic reviews/meta-analyses outrank retrospective or single-centre model-development studies; name the design when citing a finding (e.g. "a single-centre retrospective study [3]").',
+  '7. Copy figures exactly as they appear in the cited row and place the citation immediately after the figures it supports. Never combine figures from different studies under one citation, and never describe one study\'s result using another study\'s population, outcome or model.',
+  '8. Preserve the authors\' caveats (exploratory, single-centre, internal validation only, small sample). Never upgrade a finding beyond the row\'s wording (no "accurate", "successful" or "superior" unless the row says so).',
+  '9. Distinguish surrogate endpoints (AUC, implantation, clinical pregnancy, blastocyst yield) from live birth and patient-important outcomes.',
+  '10. Never use animal, in-vitro or laboratory-only studies as evidence about patients.',
+  '11. Describe what a society recommends ONLY if that guideline is in the provided guidelines array. If the guidelines array is empty, the recommendations statement must read exactly: "Current recommendations: No society guideline addressing this question was retrieved."',
+  '12. Never make absence claims (e.g. "no adverse events were reported") unless a row explicitly states it. Omit background epidemiology or cost figures that no row supports.',
+  '13. Explicitly confront the strongest contradictory, null or negative evidence in the table; do not present only supportive findings.'
+].join('\n');
+
 function buildSynthesisPrompt(topic, articleType, extractions, guidelines = [], queryMeta = {}, rejectionFeedback = '') {
   const type = ['commentary', 'narrative', 'rapid'].includes(articleType) ? articleType : 'commentary';
+  const recLine = guidelines && guidelines.length
+    ? 'Begin the recommendations subsection with "Current recommendations: " and summarize only the provided guidelines.'
+    : 'Write the recommendations subsection as exactly: "Current recommendations: No society guideline addressing this question was retrieved."';
   const structureNote = type === 'commentary'
     ? [
-        'Article type: Publication-Grade Scientific Commentary Paper (Vancouver Style).',
-        'Title: Informative clinical title stating the central argument/answer (never a generic "Literature Review Draft" title).',
-        'Abstract (250-300 words structured): background (epidemiological/clinical context & dilemma), objective (formulated clinical/PICO question), results (quantitative & thematic synthesis of RCTs, systematic reviews, and primary studies with exact metrics), conclusion (actionable clinical bottom line & certainty).',
-        'Introduction (2-3 paragraphs with subheaders 1.1, 1.2, 1.3): 1.1 Clinical Problem & Burden; 1.2 Biological, Pharmacological, or Methodological Plausibility; 1.3 Clinical Rationale, Equipoise & Central Thesis.',
-        'Results (Thematic Synthesis with numbered subheaders 3.1, 3.2, 3.3...): Organize by Primary Clinical Outcomes, Secondary & Subgroup Outcomes, Validation/Diagnostic Performance, and Safety/Tolerability. Explicitly contrast conflicting findings across studies.',
-        'Discussion (Structured with numbered subheaders 4.1-4.4): 4.1 Current Recommendations & Guideline Alignment (MUST begin with "Current recommendations: ..."); 4.2 Subgroup Heterogeneity & Clinical Nuances; 4.3 Methodological Quality, Risk of Bias & Limitations (external validation, calibration, blinding, PROBAST/RoB, RCT gaps); 4.4 Controversies, Knowledge Gaps & Research Agenda (reporting standards such as CONSORT/PRISMA/TRIPOD+AI/CONSORT-AI).',
-        'Conclusion (1-2 decisive paragraphs): Directly answer the clinical question, delineate first-line vs phenotype-specific approaches, and state priority future trials.'
+        'Article type: Scientific Commentary (argument-led, Vancouver style). It is NOT a systematic review and must not imitate IMRaD.',
+        'title: An argumentative title that states the position taken on the question.',
+        'thesis: One sentence stating the central argument.',
+        'abstractObj (180-220 words in total): background (2 sentences of context), objective (the argument this commentary makes), results (the key evidence for AND against, with exact figures and citations), conclusion (the position taken and what evidence would change it).',
+        'intro (2 paragraphs, subheaders "1.1 The question and why it matters" and "1.2 Central argument").',
+        'results = "Appraisal of the Evidence" (3-4 thematic subsections numbered 3.1, 3.2, 3.3 ... whose headings you choose from what the evidence actually shows, e.g. discrimination versus clinical impact, validation and generalisability, decisive trials). Do NOT include fixed template headings such as Safety/Tolerability unless the table reports safety data.',
+        `discussion = "Counterpoints, Implications & Research Agenda" with subsections: 4.1 Current recommendations (${recLine}); 4.2 The strongest counter-argument and how it is answered; 4.3 What would make these tools ready (concrete evidentiary criteria, e.g. external validation, calibration, prospective impact studies or randomized trials with live-birth outcomes, TRIPOD+AI/CONSORT-AI reporting); 4.4 Research agenda.`,
+        'conclusion (1 paragraph): a direct answer to the question, consistent with the evidence presented.',
+        'Length: intro + results + discussion + conclusion together 900-1300 words.'
       ].join('\n')
     : type === 'rapid'
       ? [
-          'Article type: Publication-Grade Rapid Review (Vancouver Style).',
-          'Title: Concise, informative clinical title reflecting the evaluated question.',
-          'Abstract (200-250 words structured): background, objective, results (key quantitative findings), conclusion (actionable clinical takeaway).',
-          'Introduction (2 paragraphs): Clinical burden/rationale and rapid-review scope/objective.',
-          'Results (Thematic Synthesis with numbered subheaders 3.1, 3.2...): Time-bounded evidence mapping grouped by Primary Outcomes, Subgroup/Secondary Findings, and Safety.',
-          'Discussion (4.1-4.3): 4.1 Current Recommendations & Guideline Alignment (MUST begin with "Current recommendations: ..."); 4.2 Methodological Quality & Rapid-Review Limitations; 4.3 Practice Implications.',
-          'Conclusion (1-2 paragraphs): Concise synthesis of key evidence and certainty.'
+          'Article type: Rapid Review (Vancouver style).',
+          'Title: Concise, informative title reflecting the evaluated question.',
+          'Abstract (200-250 words structured): background, objective, results (key quantitative findings), conclusion (takeaway with certainty).',
+          'Introduction (2 paragraphs): clinical rationale and rapid-review scope.',
+          'Results (thematic synthesis, numbered 3.1, 3.2 ...): grouped by the outcomes the evidence actually reports; include safety only if reported.',
+          `Discussion (4.1-4.3): 4.1 Current recommendations (${recLine}); 4.2 Methodological quality and rapid-review limitations; 4.3 Practice implications.`,
+          'Conclusion (1-2 paragraphs): concise synthesis of key evidence and certainty.'
         ].join('\n')
       : [
-          'Article type: Publication-Grade Narrative Review (Vancouver Style).',
-          'Title: Clear, publication-ready clinical title reflecting the review scope (never generic "Literature Review Draft").',
-          'Abstract (250-300 words structured): background (clinical context & rationale), objective (review question & scope), results (thematic synthesis across study designs with exact metrics from the Extraction Table), conclusion (clinical bottom line & evidence certainty).',
-          'Introduction (2-3 paragraphs with subheaders 1.1, 1.2, 1.3): 1.1 Clinical Problem & Burden; 1.2 Biological, Pharmacological, or Mechanistic Plausibility; 1.3 Rationale & Review Objective.',
-          'Results (Thematic Evidence Synthesis with numbered subheaders 3.1, 3.2, 3.3...): Synthesize studies thematically by Primary Clinical Outcomes, Secondary & Subgroup Outcomes, Safety/Tolerability, and Evidence Tier (RCTs, systematic reviews, observational cohorts)—never a bare bullet list. Explicitly highlight agreement and conflicting findings.',
-          'Discussion (Structured with numbered subheaders 4.1-4.4): 4.1 Current Recommendations & Guideline Alignment (MUST begin with "Current recommendations: ..."); 4.2 Subgroup Heterogeneity & Clinical Nuances; 4.3 Methodological Quality, Risk of Bias & Limitations; 4.4 Controversies, Knowledge Gaps & Future Research Priorities.',
-          'Conclusion (1-2 decisive paragraphs): Actionable clinical summary, practice implications, and future research priorities.'
+          'Article type: Narrative Review (Vancouver style).',
+          'Title: Clear, informative title reflecting the review scope (never generic "Literature Review Draft").',
+          'Abstract (250-300 words structured): background, objective, results (thematic synthesis with exact figures), conclusion (bottom line and certainty).',
+          'Introduction (subheaders 1.1, 1.2, 1.3): problem and burden (only if a row supports it), plausibility, rationale and objective.',
+          'Results (thematic synthesis, numbered 3.1, 3.2, 3.3 ...): organized by the outcomes and evidence tiers actually present; highlight agreement and conflict; include safety only if reported. Never a bare bullet list.',
+          `Discussion (4.1-4.4): 4.1 Current recommendations (${recLine}); 4.2 Heterogeneity and nuances; 4.3 Methodological quality, risk of bias and limitations; 4.4 Controversies, gaps and research priorities.`,
+          'Conclusion (1-2 paragraphs): summary, implications and research priorities.'
         ].join('\n');
 
   const systemPrompt = [
-    'You are a rigorous biomedical scientific writer authoring a peer-review-ready manuscript.',
+    'You are a rigorous biomedical scientific writer.',
     'CRITICAL GROUNDING & VANCOUVER CITATION RULES:',
     '1. Write ONLY from the provided Extraction Table, Guidelines, and Search Metadata (Zero Hallucination).',
     '2. Every sentence that states a clinical, mechanistic, or empirical finding MUST end with bracketed sequential Vancouver citation IDs (e.g. [1] or [1,3]) matching valid refId integers in the Extraction Table.',
     '3. NEVER cite a refId that does not exist in the Extraction Table, and NEVER use author-year citations like (Smith 2024).',
     '4. NEVER state any number, percentage, OR/RR/HR, AUC, sample size, p-value, or metric that does not appear verbatim in the cited Extraction Table row(s) or Search Metadata.',
-    '5. Never write generic filler claims. Synthesize thematically in cohesive academic prose rather than flat study-by-study bullet lists.',
+    '5. Never write generic filler claims. Synthesize thematically in cohesive academic prose rather than flat study-by-study lists.',
+    EVIDENCE_RULES,
     structureNote,
-    'Return strict JSON with keys: title, thesis, abstractObj { background, objective, results, conclusion }, intro, results, discussion, conclusion.'
+    'Return strict JSON with keys: title, thesis, abstractObj { background, objective, results, conclusion }, intro, results, discussion, conclusion. Use "\\n" between a subsection heading and its paragraph.'
   ].join('\n');
 
   const payload = {
@@ -194,7 +252,7 @@ function buildSynthesisPrompt(topic, articleType, extractions, guidelines = [], 
     guidelines,
     searchMeta: queryMeta
   };
-  let userPrompt = `Synthesize the ${type} JSON from this extraction table:\n${JSON.stringify(payload)}`;
+  let userPrompt = `Write the ${type} JSON from this extraction table:\n${JSON.stringify(payload)}`;
   if (rejectionFeedback) {
     userPrompt += `\n\nPREVIOUS DRAFT REJECTED FOR GROUNDING ERRORS. Fix these exact issues:\n${rejectionFeedback}`;
   }
@@ -203,7 +261,7 @@ function buildSynthesisPrompt(topic, articleType, extractions, guidelines = [], 
 
 function extractNumericClaims(sentence) {
   // Strip bracketed citation markers [1,2] and common years (1900-2099) and section numbers like 3.1
-  let s = String(sentence || '')
+  let s = normNumText(String(sentence || ''))
     .replace(/\[(\d+(?:,\s*\d+)*)\]/g, ' ')
     .replace(/\b(?:19|20)\d{2}\b/g, ' ')
     .replace(/(?:^|\s)\d+\.\d+(?=\s+[A-Z])/g, ' ');
@@ -213,10 +271,114 @@ function extractNumericClaims(sentence) {
     .filter(m => m.length > 0);
 }
 
+// Canonical metric labels used to check that a figure is attributed to the same metric as in the source.
+const METRIC_LABELS = [
+  ['auc', /\b(?:auc|auroc|roc-auc|area under (?:the )?(?:receiver operating characteristic |roc )?curve|c-statistic|c-index)\b/i],
+  ['accuracy', /\b(?:balanced accuracy|accuracy)\b/i],
+  ['sensitivity', /\b(?:sensitivity|recall)\b/i],
+  ['specificity', /\bspecificity\b/i],
+  ['ppv', /\b(?:ppv|positive predictive value|precision)\b/i],
+  ['npv', /\b(?:npv|negative predictive value)\b/i],
+  ['kappa', /\bkappa\b/i],
+  ['kendall', /\bkendall/i],
+  ['r2', /(?:\bR\s?2\b|R²|\bR\^2)/],
+  ['f1', /\bF1\b/i]
+];
+
+function normNumText(text) {
+  return String(text || '')
+    .replace(/(\d),(\d{3})/g, '$1$2')
+    .replace(/\b(\d{1,3})[\u00a0\u2009\u202f ](\d{3})(?![\d.,%])/g, '$1$2')
+    .replace(/\s+/g, ' ');
+}
+
+function stripForNumbers(sentence) {
+  return normNumText(String(sentence || '')
+    .replace(/\[(\d+(?:,\s*\d+)*)\]/g, ' ')
+    .replace(/\b(?:19|20)\d{2}\b/g, ' ')
+    .replace(/(?:^|\s)\d+\.\d+(?=\s+[A-Z])/g, ' '));
+}
+
+// Numbers stated as percentages (including both ends of ranges such as "10-15%").
+function percentNumbers(text) {
+  const set = new Set();
+  const t = normNumText(text);
+  const re = /(\d+(?:\.\d+)?)(?:\s*(?:[-–‑]|to)\s*(\d+(?:\.\d+)?))?\s*%/g;
+  let m;
+  while ((m = re.exec(t))) {
+    set.add(m[1]); set.add(String(parseFloat(m[1])));
+    if (m[2]) { set.add(m[2]); set.add(String(parseFloat(m[2]))); }
+  }
+  return set;
+}
+
+// Map number -> set of metric labels appearing within ~40 characters before it.
+function labelledNumbers(text) {
+  const map = new Map();
+  const t = normNumText(text);
+  const re = /\d+(?:\.\d+)?/g;
+  let m;
+  while ((m = re.exec(t))) {
+    const before = t.slice(Math.max(0, m.index - 40), m.index);
+    let best = null; let bestPos = -1;
+    METRIC_LABELS.forEach(([label, rx]) => {
+      const g = new RegExp(rx.source, rx.flags.includes('g') ? rx.flags : rx.flags + 'g');
+      let mm;
+      while ((mm = g.exec(before))) { if (mm.index > bestPos) { bestPos = mm.index; best = label; } }
+    });
+    if (best) {
+      [m[0], String(parseFloat(m[0]))].forEach(k => {
+        if (!map.has(k)) map.set(k, new Set());
+        map.get(k).add(best);
+      });
+    }
+  }
+  return map;
+}
+
+// Label for each number in a sentence: the closest metric word within 25 characters before it.
+function sentenceNumberLabels(sentence) {
+  const out = new Map();
+  const t = stripForNumbers(sentence);
+  const re = /\d+(?:\.\d+)?/g;
+  let m;
+  while ((m = re.exec(t))) {
+    const before = t.slice(Math.max(0, m.index - 25), m.index);
+    let best = null; let bestPos = -1;
+    METRIC_LABELS.forEach(([label, rx]) => {
+      const g = new RegExp(rx.source, rx.flags.includes('g') ? rx.flags : rx.flags + 'g');
+      let mm;
+      while ((mm = g.exec(before))) { if (mm.index > bestPos) { bestPos = mm.index; best = label; } }
+    });
+    if (best && !out.has(m[0])) out.set(m[0], best);
+  }
+  return out;
+}
+
+function numberTokens(value) {
+  const set = new Set();
+  const text = typeof value === 'string' ? value : JSON.stringify(value || {});
+  (normNumText(text).match(/\d+(?:\.\d+)?/g) || []).forEach(n => {
+    set.add(n);
+    if (n.includes('.')) set.add(String(parseFloat(n)));
+  });
+  return set;
+}
+
+function metaNumberTokens(queryMeta = {}) {
+  const set = new Set();
+  const walk = v => {
+    if (typeof v === 'number' && Number.isFinite(v)) set.add(String(v));
+    else if (v && typeof v === 'object') Object.values(v).forEach(walk);
+  };
+  walk(queryMeta);
+  return set;
+}
+
 function verifySynthesisGrounding(synthesis, extractions, queryMeta = {}) {
   const validIds = new Set((extractions || []).map(e => Number(e.refId)));
   const extById = new Map((extractions || []).map(e => [Number(e.refId), e]));
-  const metaBlob = JSON.stringify(queryMeta || {}).replace(/,/g, '');
+  const metaNums = metaNumberTokens(queryMeta);
 
   const sections = [
     synthesis?.abstractObj?.background || '',
@@ -255,10 +417,18 @@ function verifySynthesisGrounding(synthesis, extractions, queryMeta = {}) {
 
     const nums = extractNumericClaims(sent);
     const hasNumbers = nums.length > 0;
-    const looksLikeEmpiricalClaim = hasNumbers || /\b(auc|roc|sensitivity|specificity|accuracy|hallucinat|cohort|trial|rct|retrospective|prospective|outperform|inferior|superior|demonstrated|reported|showed|found|observed|concluded|meta-analysis|systematic review|guideline)\b/i.test(sent);
+    const findingVerb = /\b(reported|showed|found|demonstrated|observed|achieved|outperformed|yielded|revealed|concluded|increased|reduced|improved)\b/i.test(sent);
+    const evidenceNoun = /\b(auc|auroc|roc|sensitivity|specificity|accuracy|hallucinat\w*|cohort|trials?|rct|stud(?:y|ies)|meta-analys[ie]s|systematic reviews?|guidelines?|models?|patients|participants)\b/i.test(sent);
+    // Uncited argument or opinion sentences are allowed; uncited statements of findings are not.
+    const looksLikeEmpiricalClaim = hasNumbers || (findingVerb && evidenceNoun);
 
+    // Search-metadata numbers (records identified/included, year bounds) may only support
+    // sentences that are about the search corpus itself.
+    const aboutCorpus = /\b(records?|studies|articles|papers|publications|included|identified|retrieved|screened|deduplicated|databases?|searched)\b/i.test(sent);
     if (citedIds.length === 0) {
-      if (looksLikeEmpiricalClaim) {
+      if (hasNumbers && aboutCorpus && nums.every(num => metaNums.has(num))) {
+        groundedCount++;
+      } else if (looksLikeEmpiricalClaim) {
         ungroundedSentences.push(sent);
       } else {
         groundedCount++;
@@ -274,11 +444,29 @@ function verifySynthesisGrounding(synthesis, extractions, queryMeta = {}) {
     // Verify any numeric claims against cited extraction rows (or searchMeta counts)
     let numericOk = true;
     if (hasNumbers) {
-      const citedBlob = citedIds
-        .map(id => JSON.stringify(extById.get(id) || {}))
-        .join(' ')
-        .replace(/,/g, '');
-      const missingNums = nums.filter(num => !citedBlob.includes(num) && !metaBlob.includes(num));
+      const citedNums = new Set();
+      const citedText = citedIds.map(id => Object.values(extById.get(id) || {}).join(' ; ')).join(' || ');
+      citedIds.forEach(id => numberTokens(extById.get(id) || {}).forEach(n => citedNums.add(n)));
+      const rowPercents = percentNumbers(citedText);
+      const rowLabels = labelledNumbers(citedText);
+      const sentPercents = percentNumbers(stripForNumbers(sent));
+      const sentLabels = sentenceNumberLabels(sent);
+      const has = num => citedNums.has(num) || citedNums.has(String(parseFloat(num)));
+      const missingNums = nums.filter(num => {
+        if (aboutCorpus && metaNums.has(num)) return false;
+        // A percentage must be a percentage in the source (or the same value as a proportion, e.g. 45.2% = 0.452).
+        if (sentPercents.has(num)) {
+          if (rowPercents.has(num) || rowPercents.has(String(parseFloat(num)))) return false;
+          const asProportion = String(parseFloat((parseFloat(num) / 100).toFixed(6)));
+          return !citedNums.has(asProportion);
+        }
+        if (!has(num)) return true;
+        // A figure labelled with a metric must carry the same label in the source when the source labels it.
+        const label = sentLabels.get(num);
+        const srcLabels = rowLabels.get(num) || rowLabels.get(String(parseFloat(num)));
+        if (label && srcLabels && srcLabels.size && !srcLabels.has(label)) return true;
+        return false;
+      });
       if (missingNums.length > 0) {
         numericOk = false;
         numericMismatches.push({ sentence: sent, missingNumbers: missingNums, citedIds });
@@ -368,7 +556,11 @@ async function generateHandler(req, res, deps = {}) {
   }
 
   const mode = String(body?.mode || '').trim();
-  const llmCall = deps.callLLM || ((sys, usr) => callLLMProvider(sys, usr, { env, fetchImpl: deps.fetchImpl }));
+  // Hard request deadline kept below the platform limit (maxDuration 60 s) so we answer
+  // with a usable result instead of being killed with a 504.
+  const requestDeadline = Date.now() + (Number(deps.requestBudgetMs) || 52000);
+  const remainingMs = () => requestDeadline - Date.now();
+  const llmCall = deps.callLLM || ((sys, usr) => callLLMProvider(sys, usr, { env, fetchImpl: deps.fetchImpl, budgetMs: Math.max(0, remainingMs() - 2000) }));
 
   try {
     if (mode === 'extract') {
@@ -408,7 +600,11 @@ async function generateHandler(req, res, deps = {}) {
       let grounding = verifySynthesisGrounding(synthesis, extractions, queryMeta);
       let regenerated = false;
 
-      if (!grounding.passed) {
+      let regenerationError = null;
+      const hasHardErrors = grounding.invalidCitations.length > 0 || grounding.numericMismatches.length > 0;
+      if (!grounding.passed && hasHardErrors && remainingMs() < 22000) {
+        regenerationError = 'Skipped repair pass: not enough time left in this request';
+      } else if (!grounding.passed && hasHardErrors) {
         const feedbackParts = [];
         if (grounding.invalidCitations.length) {
           feedbackParts.push('Invalid citation IDs: ' + JSON.stringify(grounding.invalidCitations));
@@ -419,16 +615,27 @@ async function generateHandler(req, res, deps = {}) {
         if (grounding.ungroundedSentences.length) {
           feedbackParts.push('Uncited or ungrounded sentences: ' + JSON.stringify(grounding.ungroundedSentences.slice(0, 5)));
         }
-        regenerated = true;
-        prompt = buildSynthesisPrompt(topic, articleType, extractions, guidelines, queryMeta, feedbackParts.join('\n'));
-        raw = await llmCall(prompt.systemPrompt, prompt.userPrompt);
-        synthesis = extractJsonPayload(raw);
-        grounding = verifySynthesisGrounding(synthesis, extractions, queryMeta);
+        try {
+          prompt = buildSynthesisPrompt(topic, articleType, extractions, guidelines, queryMeta, feedbackParts.join('\n'));
+          const raw2 = await llmCall(prompt.systemPrompt, prompt.userPrompt);
+          const synthesis2 = extractJsonPayload(raw2);
+          const grounding2 = verifySynthesisGrounding(synthesis2, extractions, queryMeta);
+          regenerated = true;
+          // Keep whichever draft has fewer verification failures.
+          const failCount = g => g.invalidCitations.length + g.numericMismatches.length + g.ungroundedSentences.length;
+          if (failCount(grounding2) <= failCount(grounding)) {
+            synthesis = synthesis2;
+            grounding = grounding2;
+          }
+        } catch (regenErr) {
+          // A failed repair call must not throw away the first, already-verified draft.
+          regenerationError = regenErr.message || 'Regeneration failed';
+        }
       }
 
       res.statusCode = 200;
       res.setHeader('Content-Type', 'application/json; charset=utf-8');
-      res.end(JSON.stringify({ synthesis, grounding, regenerated }));
+      res.end(JSON.stringify({ synthesis, grounding, regenerated, regenerationError }));
       return;
     }
 
@@ -438,7 +645,15 @@ async function generateHandler(req, res, deps = {}) {
   } catch (err) {
     res.statusCode = err.status || 502;
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
-    res.end(JSON.stringify({ error: err.message || 'LLM generation failed' }));
+    const payload = { error: err.message || 'LLM generation failed' };
+    if (err.status === 429) {
+      payload.reason = 'provider_rate_limited';
+      payload.retryAfterSec = Number.isFinite(err.retryAfterSec) ? Math.ceil(err.retryAfterSec) : 20;
+      res.setHeader('Retry-After', String(payload.retryAfterSec));
+    } else if (err instanceof SyntaxError || /did not return JSON/i.test(payload.error)) {
+      payload.reason = 'invalid_model_output';
+    }
+    res.end(JSON.stringify(payload));
   }
 }
 

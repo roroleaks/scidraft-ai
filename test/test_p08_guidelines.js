@@ -218,13 +218,16 @@ async function createSandbox(mockFetch) {
     assert.ok(panelHtml.includes('ESHRE') && panelHtml.includes('ASRM') && panelHtml.includes('TRIPOD+AI') && panelHtml.includes('PROBAST(+AI)') && panelHtml.includes('CONSORT-AI'),
       'Panel must include reproductive-medicine bodies and AI reporting standards');
     assert.ok(panelHtml.includes('ESHRE good practice recommendations'), 'Panel must list retrieved PubMed guideline');
-    assert.ok(panelHtml.includes('Outdated') || panelHtml.includes('Superseded'), 'Panel must flag old/superseded guideline currency');
+    // Guidelines obey the selected publication window: the 8-year-old statement is screened out (restorable), not cited.
+    assert.ok(!panelHtml.includes('Superseded 2016 NICE'), 'Out-of-window guideline must not be listed as retrieved guidance');
+    const oldGl = getState().papers.find(p => p && /Superseded 2016 NICE/.test(p.title || ''));
+    assert.ok(oldGl && oldGl.excluded && oldGl.excludedByScreening && /publication window/.test(oldGl.excludedReason || ''), 'Out-of-window guideline must be excluded by screening with a stated reason');
 
     context.goToStep4();
     const state = getState();
     assert.ok(state.paper.discussion.includes('Current recommendations:'), 'Discussion must contain Current recommendations paragraph');
     assert.ok(state.paper.discussion.includes('prospective clinical trials remain necessary'), 'Must cite retrieved guideline finding');
-    assert.ok(state.paper.discussion.includes('Superseded') || state.paper.discussion.includes('>5 years old'), 'Must honestly note superseded/outdated currency');
+    assert.ok(!state.paper.discussion.includes('Superseded 2016 NICE'), 'Out-of-window guideline must not be cited in Current recommendations');
     assert.strictEqual(state.paper.references.length, state.activePapers.length, 'Bibliographic reference count must match activePapers with guidelines cited');
     const mixCheck = state.auditResult.findings.find(f => f.name === 'Evidence Mix & Study Design');
     assert.ok(mixCheck && mixCheck.detail.includes('guideline'), 'Evidence Mix check must report guideline count');

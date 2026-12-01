@@ -1,0 +1,198 @@
+// Regression tests for the three urgent audit fixes:
+// (1) LLM rate-limit resilience & truthful failure, (2) guideline screening, (3) extraction fidelity & grounding.
+const test = require('node:test');
+const assert = require('assert');
+const path = require('path');
+const { pathToFileURL } = require('url');
+const generateHandler = require('../api/generate.js');
+
+function makeRes() {
+  const headers = {};
+  return {
+    statusCode: 200,
+    headers,
+    setHeader(k, v) { headers[k.toLowerCase()] = v; },
+    end(chunk) { this._body = chunk || ''; },
+    get json() { return JSON.parse(this._body || '{}'); }
+  };
+}
+
+const req = body => ({ method: 'POST', headers: { origin: 'http://localhost:3000' }, body });
+const env = { LLM_API_KEY: 'test-key' };
+
+const extractions = [
+  { refId: 1, citationLabel: 'Kaya Y (2026)', design: 'Retrospective cohort', n: 145, key_metric_with_ci: 'ROC-AUC 0.712; accuracy 65.2%' },
+  { refId: 2, citationLabel: 'Huo WJ (2025)', design: 'Model development', key_metric_with_ci: 'R2 0.673-0.676 vs 0.587' }
+];
+
+test('verifier: numbers must appear in the cited row, not anywhere in search metadata', () => {
+  const synthesis = {
+    abstractObj: {},
+    intro: 'Infertility affects an estimated 10-15% of reproductive-age couples worldwide [2].',
+    results: 'The best model reached an ROC-AUC of 0.712 in 145 couples [1].',
+    discussion: '',
+    conclusion: ''
+  };
+  const g = generateHandler.verifySynthesisGrounding(synthesis, extractions, { included: 10, identified: 15 });
+  assert.strictEqual(g.passed, false);
+  assert.strictEqual(g.numericMismatches.length, 1, 'Only the epidemiology sentence must be flagged');
+  assert.ok(/10-15%/.test(g.numericMismatches[0].sentence));
+});
+
+test('verifier: comma-grouped and trailing-zero numbers still match', () => {
+  const g = generateHandler.verifySynthesisGrounding({
+    abstractObj: {}, intro: '', discussion: '', conclusion: '',
+    results: 'The cohort included 1,473 cycles with an AUC of 0.70 [1].'
+  }, [{ refId: 1, n: '1473 cycles', key_metric_with_ci: 'AUC 0.7' }]);
+  assert.strictEqual(g.numericMismatches.length, 0);
+});
+
+test('synthesize: a failed repair call keeps the first draft instead of returning 502', async () => {
+  let calls = 0;
+  const first = { title: 'T', abstractObj: {}, intro: '', results: 'Accuracy was 99% in the cohort [1].', discussion: '', conclusion: '' };
+  const callLLM = async () => {
+    calls++;
+    if (calls === 1) return JSON.stringify(first);
+    const err = new Error('LLM provider HTTP 429'); err.status = 429; err.providerStatus = 429; throw err;
+  };
+  const res = makeRes();
+  await generateHandler(req({ mode: 'synthesize', topic: 'AI in IVF', extractions }), res, { env, callLLM });
+  assert.strictEqual(res.statusCode, 200);
+  assert.strictEqual(res.json.synthesis.title, 'T');
+  assert.strictEqual(res.json.grounding.passed, false);
+  assert.ok(/429/.test(res.json.regenerationError));
+});
+
+test('synthesize: uncited-only failures do not spend a second provider call', async () => {
+  let calls = 0;
+  const callLLM = async () => { calls++; return JSON.stringify({ title: 'T', abstractObj: {}, intro: '', results: 'A retrospective cohort reported moderate discrimination.', discussion: '', conclusion: '' }); };
+  const res = makeRes();
+  await generateHandler(req({ mode: 'synthesize', topic: 'AI in IVF', extractions }), res, { env, callLLM });
+  assert.strictEqual(res.statusCode, 200);
+  assert.strictEqual(calls, 1);
+  assert.strictEqual(res.json.grounding.passed, false);
+});
+
+test('provider 429 is reported as 429 with retryAfterSec (not a generic 502)', async () => {
+  const callLLM = async () => { const e = new Error('LLM provider HTTP 429'); e.status = 429; e.providerStatus = 429; e.retryAfterSec = 7; throw e; };
+  const res = makeRes();
+  await generateHandler(req({ mode: 'extract', papers: [{ title: 'x' }] }), res, { env, callLLM });
+  assert.strictEqual(res.statusCode, 429);
+  assert.strictEqual(res.json.reason, 'provider_rate_limited');
+  assert.strictEqual(res.json.retryAfterSec, 7);
+  assert.strictEqual(res.headers['retry-after'], '7');
+});
+
+test('callLLMProvider retries a provider 429 honouring Retry-After, then succeeds', async () => {
+  let n = 0;
+  const waits = [];
+  const fetchImpl = async () => {
+    n++;
+    if (n === 1) return { ok: false, status: 429, headers: { get: k => (k === 'retry-after' ? '2' : null) } };
+    return { ok: true, status: 200, json: async () => ({ choices: [{ message: { content: '{"ok":true}' } }] }) };
+  };
+  const out = await generateHandler.callLLMProvider('s', 'u', { env: { LLM_API_KEY: 'k', LLM_PROVIDER: 'openai_compatible' }, fetchImpl, sleep: async ms => { waits.push(ms); } });
+  assert.strictEqual(out, '{"ok":true}');
+  assert.strictEqual(n, 2);
+  assert.ok(waits[0] >= 2000 && waits[0] <= 3000);
+});
+
+test('extraction helpers keep decimals intact and never treat the word "or" as an odds ratio', async () => {
+  const mod = await import(pathToFileURL(path.join(__dirname, '..', 'lib', 'generate.js')).href);
+  const abs = 'OBJECTIVE: To predict pregnancy after fresh or frozen-thawed embryo transfer between 2023 and 2025. METHODS: Model performance was assessed using AUC. RESULTS: Based on the area under the ROC curve, the ExtraTrees model demonstrated optimal performance on the test set (AUC: 0.831, 95% CI 0.76-0.89). CONCLUSIONS: The model may support counselling but requires external validation.';
+  const sents = mod.splitSentences(abs);
+  assert.ok(sents.some(x => x.includes('AUC: 0.831')), 'Decimal must not split the sentence');
+  const metric = mod.extractKeyMetricSentence(abs);
+  assert.ok(metric.includes('0.831'), `metric sentence should carry the value, got: ${metric}`);
+  assert.ok(!/frozen-thawed/.test(metric), 'The word "or" must not be read as an odds ratio');
+  assert.strictEqual(mod.extractKeyMetricSentence('Patients receiving fresh or frozen embryo transfer were included between 2020 and 2024.'), '');
+
+  const gen = new mod.PaperGenerator('AI in IVF', [{ title: 'T', authors: 'Xie J', year: 2026, abstract: abs }]);
+  const verbatim = gen.extractVerbatimSentence(abs);
+  assert.ok(verbatim.includes('0.831') || /external validation/.test(verbatim), `verbatim should be a findings sentence, got: ${verbatim}`);
+  assert.ok(!/was assessed using/.test(verbatim));
+});
+
+test('compactAbstractForLLM keeps RESULTS and CONCLUSIONS when shortening', async () => {
+  const mod = await import(pathToFileURL(path.join(__dirname, '..', 'lib', 'generate.js')).href);
+  const longMethods = 'METHODS: ' + 'Data were collected from many centres and processed carefully. '.repeat(40);
+  const abs = 'BACKGROUND: Prediction is hard. ' + longMethods + 'RESULTS: The LGBM model achieved a test-set ROC-AUC of 0.712. CONCLUSIONS: These findings are exploratory.';
+  const out = mod.compactAbstractForLLM(abs, 600);
+  assert.ok(out.includes('0.712'));
+  assert.ok(out.includes('exploratory'));
+  assert.ok(out.length < abs.length);
+});
+
+test('synthesize: repair pass is skipped when the request deadline is too close (no 504)', async () => {
+  let calls = 0;
+  const callLLM = async () => { calls++; return JSON.stringify({ title: 'T', abstractObj: {}, intro: '', results: 'Accuracy was 99% in the cohort [1].', discussion: '', conclusion: '' }); };
+  const res = makeRes();
+  await generateHandler(req({ mode: 'synthesize', topic: 'AI in IVF', extractions }), res, { env, callLLM, requestBudgetMs: 10000 });
+  assert.strictEqual(res.statusCode, 200);
+  assert.strictEqual(calls, 1);
+  assert.ok(/Skipped repair pass/.test(res.json.regenerationError));
+});
+
+test('verifier: a coincidental integer match no longer verifies a percentage claim', () => {
+  const rows = [{ refId: 1, key_metric_with_ci: 'Pregnancy grading: Level IV (Total Score 15-16), 0.55; Level I (Total Score 4-10), 0.07' }];
+  const g = generateHandler.verifySynthesisGrounding({ abstractObj: {}, intro: 'Infertility affects an estimated 10–15% of couples worldwide [1].', results: '', discussion: '', conclusion: '' }, rows);
+  assert.strictEqual(g.numericMismatches.length, 1);
+});
+
+test('verifier: proportion-to-percentage conversion is accepted', () => {
+  const rows = [{ refId: 1, key_metric_with_ci: 'clinical pregnancy increased from 0.452 to 0.512' }];
+  const g = generateHandler.verifySynthesisGrounding({ abstractObj: {}, intro: '', results: 'Clinical pregnancy rose from 45.2% to 51.2% with decision support [1].', discussion: '', conclusion: '' }, rows);
+  assert.strictEqual(g.numericMismatches.length, 0);
+});
+
+test('verifier: a figure attributed to the wrong metric is flagged', () => {
+  const rows = [{ refId: 1, key_metric_with_ci: 'Random Forest achieved the highest accuracy (0.83), AUROC (0.95)' }];
+  const ok = generateHandler.verifySynthesisGrounding({ abstractObj: {}, intro: '', results: 'The Random Forest model reached an AUROC of 0.95 and accuracy of 0.83 [1].', discussion: '', conclusion: '' }, rows);
+  assert.strictEqual(ok.numericMismatches.length, 0, JSON.stringify(ok.numericMismatches));
+  const bad = generateHandler.verifySynthesisGrounding({ abstractObj: {}, intro: '', results: 'The Random Forest model reached an accuracy of 0.95 in external validation [1].', discussion: '', conclusion: '' }, rows);
+  assert.strictEqual(bad.numericMismatches.length, 1);
+});
+
+test('prompt: commentary is argument-led and forbids invented guideline claims when none were retrieved', () => {
+  const { systemPrompt } = generateHandler.buildSynthesisPrompt('Are AI models ready?', 'commentary', [{ refId: 1 }], []);
+  assert.ok(/not imitate IMRaD/i.test(systemPrompt));
+  assert.ok(/No society guideline addressing this question was retrieved/.test(systemPrompt));
+  assert.ok(/Do NOT include fixed template headings/.test(systemPrompt));
+  assert.ok(/strongest contradictory/.test(systemPrompt));
+});
+
+test('query plan: free-text leftovers are optional and study-type concepts are not screen-required', () => {
+  const Q = require('../lib/query.js');
+  const plan = Q.buildQueryPlan('Artificial Intelligence in Assisted Reproduction: Are Current Prediction Models Ready for Clinical Decision-Making?');
+  const leftover = plan.concepts.find(c => !c.fromPack);
+  assert.ok(leftover && leftover.optional, 'decision-making must be optional');
+  const pred = plan.concepts.find(c => /prediction/.test(c.id));
+  assert.ok(pred && pred.screenOptional && !pred.optional, 'prediction stays in the query but is not screen-required');
+  const pm = Q.renderPubMedQuery(plan, { yearRange: 5 });
+  assert.ok(!/decision-making/i.test(pm), 'optional concept must not be ANDed into the PubMed query');
+  assert.deepStrictEqual(Q.screeningConcepts(plan).map(c => c.id).sort(), ['ai_ml', 'reproductive_medicine'].sort());
+});
+
+test('pool selection: decisive designs are kept and guidelines are capped before screening', async () => {
+  const mod = await import(pathToFileURL(path.join(__dirname, '..', 'lib', 'parse', 'papers.js')).href);
+  const mk = (i, extra = {}) => ({ title: `Paper ${i}`, pmid: String(1000 + i), source: 'pubmed', sources: ['PubMed'], year: 2025, citedBy: i, ...extra });
+  const pool = [
+    ...Array.from({ length: 40 }, (_, i) => mk(i)),
+    ...Array.from({ length: 10 }, (_, i) => mk(100 + i, { isGuideline: true })),
+    mk(200, { priorityDesign: true, citedBy: 0 })
+  ];
+  const { selected } = mod.balanceAndCapRatio(pool, 30, ['pubmed', 'epmc']);
+  assert.ok(selected.some(p => p.pmid === '1200'), 'RCT/SR priority record must be selected');
+  assert.ok(selected.filter(p => p.isGuideline).length <= 5, 'guidelines capped at 5');
+});
+
+test('verifier: space-grouped thousands match and uncited argument sentences are not flagged', () => {
+  const rows = [{ refId: 1, key_metric_with_ci: 'AUC 0.80 across 6,879 embryos' }];
+  const g = generateHandler.verifySynthesisGrounding({
+    abstractObj: {}, discussion: '', conclusion: '',
+    intro: 'We contend that the evidence base, dominated by retrospective studies, does not yet justify routine use.',
+    results: 'A meta-analysis reported an AUC of 0.80 across 6 879 embryos [1]. Only one randomized trial found no benefit over morphology.'
+  }, rows);
+  assert.strictEqual(g.numericMismatches.length, 0, JSON.stringify(g.numericMismatches));
+  assert.deepStrictEqual(g.ungroundedSentences, ['Only one randomized trial found no benefit over morphology.']);
+});

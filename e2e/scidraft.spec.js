@@ -203,4 +203,72 @@ test.describe('SciDraft AI E2E', () => {
     expect(step4Metrics.barHeight).toBeGreaterThan(0);
     expect(step4Metrics.barHeight).toBeLessThanOrEqual(step4Metrics.maxAllowed);
   });
+  test('6. AI provider rate limit -> truthful banner (not "no key") and working Retry', async ({ page }) => {
+    test.setTimeout(60000);
+    await mockApiRoutes(page, 'ok');
+    // Routes registered later take precedence: report an LLM as configured.
+    await page.route('**/api/config', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ llmConfigured: true, llmProvider: 'openai_compatible', scholarConfigured: false }) }));
+    let generateCalls = 0;
+    let recover = false;
+    await page.route('**/api/generate', async route => {
+      generateCalls++;
+      const body = JSON.parse(route.request().postData() || '{}');
+      if (!recover) {
+        return route.fulfill({ status: 429, headers: { 'Retry-After': '1' }, contentType: 'application/json', body: JSON.stringify({ error: 'LLM provider HTTP 429', reason: 'provider_rate_limited', retryAfterSec: 1 }) });
+      }
+      if (body.mode === 'extract') {
+        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ extractions: body.papers.map((p, i) => ({ refId: i + 1, design: 'Retrospective cohort', authors_conclusion: 'Moderate accuracy.' })) }) });
+      }
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({
+        synthesis: { title: 'AI prediction in IVF: not yet ready', thesis: 'x', abstractObj: { background: 'b', objective: 'o', results: 'r', conclusion: 'c' }, intro: 'Intro text about the clinical question [1].', results: 'Models showed moderate accuracy [1].', discussion: 'Current recommendations: none retrieved.', conclusion: 'Not ready [1].' },
+        grounding: { passed: true, groundedCount: 3, totalCount: 3, invalidCitations: [], numericMismatches: [], ungroundedSentences: [] },
+        regenerated: false
+      }) });
+    });
+
+    await page.goto('/');
+    await page.fill('#topic-input', 'Are current AI models ready to predict IVF outcomes?');
+    await page.click('#start-btn');
+    await expect(page.locator('#banner-count')).toContainText('Completed in', { timeout: 15000 });
+    await page.click('#step3-actions .btn-sticky-cta');
+
+    const preview = page.locator('#paper-preview');
+    await expect(preview).toContainText('AI synthesis unavailable', { timeout: 45000 });
+    await expect(preview).toContainText('rate limit');
+    await expect(preview).not.toContainText('No LLM Key Configured');
+    await expect(page.locator('#draft-meta-subtitle')).toContainText('AI synthesis unavailable');
+    expect(generateCalls).toBeGreaterThan(1); // the client retried before giving up
+
+    recover = true;
+    await preview.locator('button:has-text("Retry AI synthesis")').click();
+    await expect(preview).toContainText('AI prediction in IVF: not yet ready', { timeout: 30000 });
+    await expect(preview).not.toContainText('AI synthesis unavailable');
+  });
+
+  test('7. Draft that fails source verification -> flagged sentences shown and check #6 fails', async ({ page }) => {
+    test.setTimeout(45000);
+    await mockApiRoutes(page, 'ok');
+    await page.route('**/api/config', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ llmConfigured: true, llmProvider: 'openai_compatible', scholarConfigured: false }) }));
+    const bad = 'Infertility affects an estimated 10-15% of couples worldwide [1].';
+    await page.route('**/api/generate', async route => {
+      const body = JSON.parse(route.request().postData() || '{}');
+      if (body.mode === 'extract') {
+        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ extractions: body.papers.map((p, i) => ({ refId: i + 1, design: 'Retrospective cohort' })) }) });
+      }
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({
+        synthesis: { title: 'Flagged draft', abstractObj: { background: 'b', objective: 'o', results: 'r', conclusion: 'c' }, intro: bad, results: 'Models showed moderate accuracy [1].', discussion: 'Current recommendations: none retrieved.', conclusion: 'Not ready [1].' },
+        grounding: { passed: false, groundedCount: 2, totalCount: 3, invalidCitations: [], numericMismatches: [{ sentence: bad, missingNumbers: ['10', '15'], citedIds: [1] }], ungroundedSentences: [bad] },
+        regenerated: true, regenerationError: null
+      }) });
+    });
+    await page.goto('/');
+    await page.fill('#topic-input', 'Are current AI models ready to predict IVF outcomes?');
+    await page.click('#start-btn');
+    await expect(page.locator('#banner-count')).toContainText('Completed in', { timeout: 15000 });
+    await page.click('#step3-actions .btn-sticky-cta');
+    const preview = page.locator('#paper-preview');
+    await expect(preview).toContainText('failed source verification', { timeout: 20000 });
+    await expect(preview.locator('mark.ungrounded-claim')).toHaveCount(1);
+    await expect(page.locator('#review-engine-report')).toContainText('Unverified Claim');
+  });
 });
