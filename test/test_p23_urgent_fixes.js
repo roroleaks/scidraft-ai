@@ -234,3 +234,12 @@ test('synthesize: short commentary gets one expansion pass that is kept only if 
   assert.strictEqual(res.json.expanded, true);
   assert.ok(res.json.bodyWords > 500);
 });
+
+test('verifier: SciDraft plausibility cautions must not be attributed to the study authors', () => {
+  const rows = [{ refId: 1, design: 'Retrospective cohort', key_metric_with_ci: 'XGBoost validated AUC of 0.999', plausibility_flag: 'Very high performance (0.999): possible overfitting, data leakage or spectrum bias.' }];
+  const bad = generateHandler.verifySynthesisGrounding({ abstractObj: {}, intro: '', discussion: '', conclusion: '', results: 'An XGBoost model reported an AUC of 0.999; the authors flagged possible overfitting or data leakage [1].' }, rows);
+  assert.strictEqual(bad.claimMismatches.length, 1);
+  const ok = generateHandler.verifySynthesisGrounding({ abstractObj: {}, intro: '', discussion: '', conclusion: '', results: 'An XGBoost model reported an AUC of 0.999, a value this high suggests possible overfitting or data leakage [1].' }, rows);
+  assert.strictEqual(ok.claimMismatches.length, 0);
+  assert.strictEqual(ok.plausibilityOmissions.length, 0);
+});

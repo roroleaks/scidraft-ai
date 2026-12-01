@@ -192,7 +192,7 @@ const EVIDENCE_RULES = [
   '11. Describe what a society recommends ONLY if that guideline is in the provided guidelines array. If the guidelines array is empty, the recommendations statement must read exactly: "Current recommendations: No society guideline addressing this question was retrieved."',
   '12. Never make absence claims (e.g. "no adverse events were reported") unless a row explicitly states it. Omit background epidemiology or cost figures that no row supports.',
   '13. Explicitly confront the strongest contradictory, null or negative evidence in the table; do not present only supportive findings.',
-  '14. When a row carries plausibility_flag, any figure you cite from it must be accompanied by an explicit caution in the same sentence (e.g. possible overfitting, data leakage, or lack of external validation). Do not describe such figures as "strong" or "excellent".',
+  '14. When a row carries plausibility_flag, any figure you cite from it must be accompanied by an explicit caution in the same sentence (e.g. possible overfitting, data leakage, or lack of external validation). The flag is SciDraft\'s own appraisal, not the authors\': state the caution in your own voice (e.g. "a value this high suggests possible overfitting") and never write that the authors raised it unless the row says so. Do not describe such figures as "strong" or "excellent".',
   '15. Write every count as digits ("20 studies", not "twenty studies") and only use counts that appear in the cited row. Use design words (prospective, randomized, externally validated, multicentre) and evaluative words (accurate, successful, superior, robust) only when the cited row itself uses them.'
 ].join('\n');
 
@@ -383,15 +383,17 @@ const CLAIM_TERMS = [
   ['superior', /\bsuperior(?:ity)?\b/i, /superior|outperform/i],
   ['outperformed', /\boutperform(?:ed|s|ing)?\b/i, /outperform|superior/i],
   ['excellent', /\bexcellent\b/i, /excellent/i],
-  ['robust', /\brobust(?:ly)?\b/i, /robust/i]
+  ['robust', /\brobust(?:ly)?\b/i, /robust/i],
+  ['caution attributed to the authors', /\b(?:authors?|investigators?|they)\b[^.]{0,80}\b(?:overfit\w*|leak\w*|spectrum bias|implausib\w*)/i, /overfit|leak|spectrum bias|implausib/i]
 ];
 // Hedged or negated sentences ("no prospective trials exist", "should be externally validated") are not claims.
 const HEDGE_RE = /\b(no|not|none|without|lack(?:s|ed|ing)?|absence|absent|need(?:s|ed)?|should|must|would|could|may|might|require[sd]?|call(?:s|ed)? for|future|warrant\w*|await\w*|unless|until|whether|if|rather than|instead of|only)\b/i;
 
 function unsupportedClaimTerms(sentence, citedText) {
-  if (HEDGE_RE.test(sentence)) return [];
+  const hedged = HEDGE_RE.test(sentence);
   return CLAIM_TERMS
-    .filter(([, inSentence, inSource]) => inSentence.test(sentence) && !inSource.test(citedText))
+    .filter(([label, inSentence, inSource]) => (!hedged || label === 'caution attributed to the authors')
+      && inSentence.test(sentence) && !inSource.test(citedText))
     .map(([label]) => label);
 }
 
@@ -419,6 +421,14 @@ function plausibilityFlagForRow(row) {
   return vals.length
     ? `Very high performance (${vals.join(', ')}) outside a randomized trial or meta-analysis: possible overfitting, data leakage or spectrum bias; report with explicit caution.`
     : '';
+}
+
+// Text of what the source actually reported (SciDraft's own annotations excluded).
+function sourceText(row) {
+  return Object.entries(row || {})
+    .filter(([k]) => k !== 'plausibility_flag')
+    .map(([, v]) => (typeof v === 'string' || typeof v === 'number') ? String(v) : JSON.stringify(v))
+    .join(' ; ');
 }
 
 function numberTokens(value) {
@@ -513,8 +523,8 @@ function verifySynthesisGrounding(synthesis, extractions, queryMeta = {}) {
     let numericOk = true;
     if (hasNumbers) {
       const citedNums = new Set();
-      const citedText = citedIds.map(id => Object.values(extById.get(id) || {}).join(' ; ')).join(' || ');
-      citedIds.forEach(id => numberTokens(extById.get(id) || {}).forEach(n => citedNums.add(n)));
+      const citedText = citedIds.map(id => sourceText(extById.get(id))).join(' || ');
+      citedIds.forEach(id => numberTokens(sourceText(extById.get(id))).forEach(n => citedNums.add(n)));
       const rowPercents = percentNumbers(citedText);
       const rowLabels = labelledNumbers(citedText);
       const sentPercents = percentNumbers(stripForNumbers(sent));
@@ -541,14 +551,14 @@ function verifySynthesisGrounding(synthesis, extractions, queryMeta = {}) {
       }
     }
 
-    const citedTextAll = citedIds.map(id => Object.values(extById.get(id) || {}).join(' ; ')).join(' || ');
+    const citedTextAll = citedIds.map(id => sourceText(extById.get(id))).join(' || ');
     const unsupportedTerms = unsupportedClaimTerms(sent, citedTextAll);
     if (unsupportedTerms.length) {
       claimMismatches.push({ sentence: sent, terms: unsupportedTerms, citedIds });
     }
     let plausibleOk = true;
     if (hasNumbers) {
-      const risky = citedIds.flatMap(id => implausibleValues(Object.values(extById.get(id) || {}).join(' ; ')));
+      const risky = citedIds.flatMap(id => implausibleValues(sourceText(extById.get(id))));
       const mentioned = risky.filter(v => nums.includes(v) || nums.includes(String(parseFloat(v))));
       if (mentioned.length && !CAUTION_RE.test(sent)) {
         plausibleOk = false;
