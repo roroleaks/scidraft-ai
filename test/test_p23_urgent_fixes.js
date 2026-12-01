@@ -185,3 +185,14 @@ test('pool selection: decisive designs are kept and guidelines are capped before
   assert.ok(selected.some(p => p.pmid === '1200'), 'RCT/SR priority record must be selected');
   assert.ok(selected.filter(p => p.isGuideline).length <= 5, 'guidelines capped at 5');
 });
+
+test('verifier: space-grouped thousands match and uncited argument sentences are not flagged', () => {
+  const rows = [{ refId: 1, key_metric_with_ci: 'AUC 0.80 across 6,879 embryos' }];
+  const g = generateHandler.verifySynthesisGrounding({
+    abstractObj: {}, discussion: '', conclusion: '',
+    intro: 'We contend that the evidence base, dominated by retrospective studies, does not yet justify routine use.',
+    results: 'A meta-analysis reported an AUC of 0.80 across 6 879 embryos [1]. Only one randomized trial found no benefit over morphology.'
+  }, rows);
+  assert.strictEqual(g.numericMismatches.length, 0, JSON.stringify(g.numericMismatches));
+  assert.deepStrictEqual(g.ungroundedSentences, ['Only one randomized trial found no benefit over morphology.']);
+});

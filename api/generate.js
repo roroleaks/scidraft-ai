@@ -261,7 +261,7 @@ function buildSynthesisPrompt(topic, articleType, extractions, guidelines = [], 
 
 function extractNumericClaims(sentence) {
   // Strip bracketed citation markers [1,2] and common years (1900-2099) and section numbers like 3.1
-  let s = String(sentence || '')
+  let s = normNumText(String(sentence || ''))
     .replace(/\[(\d+(?:,\s*\d+)*)\]/g, ' ')
     .replace(/\b(?:19|20)\d{2}\b/g, ' ')
     .replace(/(?:^|\s)\d+\.\d+(?=\s+[A-Z])/g, ' ');
@@ -286,7 +286,10 @@ const METRIC_LABELS = [
 ];
 
 function normNumText(text) {
-  return String(text || '').replace(/(\d),(\d{3})/g, '$1$2').replace(/\s+/g, ' ');
+  return String(text || '')
+    .replace(/(\d),(\d{3})/g, '$1$2')
+    .replace(/\b(\d{1,3})[\u00a0\u2009\u202f ](\d{3})(?![\d.,%])/g, '$1$2')
+    .replace(/\s+/g, ' ');
 }
 
 function stripForNumbers(sentence) {
@@ -355,7 +358,7 @@ function sentenceNumberLabels(sentence) {
 function numberTokens(value) {
   const set = new Set();
   const text = typeof value === 'string' ? value : JSON.stringify(value || {});
-  (text.replace(/(\d),(\d{3})/g, '$1$2').match(/\d+(?:\.\d+)?/g) || []).forEach(n => {
+  (normNumText(text).match(/\d+(?:\.\d+)?/g) || []).forEach(n => {
     set.add(n);
     if (n.includes('.')) set.add(String(parseFloat(n)));
   });
@@ -414,7 +417,10 @@ function verifySynthesisGrounding(synthesis, extractions, queryMeta = {}) {
 
     const nums = extractNumericClaims(sent);
     const hasNumbers = nums.length > 0;
-    const looksLikeEmpiricalClaim = hasNumbers || /\b(auc|roc|sensitivity|specificity|accuracy|hallucinat|cohort|trial|rct|retrospective|prospective|outperform|inferior|superior|demonstrated|reported|showed|found|observed|concluded|meta-analysis|systematic review|guideline)\b/i.test(sent);
+    const findingVerb = /\b(reported|showed|found|demonstrated|observed|achieved|outperformed|yielded|revealed|concluded|increased|reduced|improved)\b/i.test(sent);
+    const evidenceNoun = /\b(auc|auroc|roc|sensitivity|specificity|accuracy|hallucinat\w*|cohort|trials?|rct|stud(?:y|ies)|meta-analys[ie]s|systematic reviews?|guidelines?|models?|patients|participants)\b/i.test(sent);
+    // Uncited argument or opinion sentences are allowed; uncited statements of findings are not.
+    const looksLikeEmpiricalClaim = hasNumbers || (findingVerb && evidenceNoun);
 
     // Search-metadata numbers (records identified/included, year bounds) may only support
     // sentences that are about the search corpus itself.
