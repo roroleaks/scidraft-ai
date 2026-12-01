@@ -182,48 +182,66 @@ function buildExtractionPrompt(papers) {
   return { systemPrompt, userPrompt };
 }
 
+const EVIDENCE_RULES = [
+  'EVIDENCE-HANDLING RULES (apply to every sentence):',
+  '6. Weigh evidence by design. Randomized trials and systematic reviews/meta-analyses outrank retrospective or single-centre model-development studies; name the design when citing a finding (e.g. "a single-centre retrospective study [3]").',
+  '7. Copy figures exactly as they appear in the cited row and place the citation immediately after the figures it supports. Never combine figures from different studies under one citation, and never describe one study\'s result using another study\'s population, outcome or model.',
+  '8. Preserve the authors\' caveats (exploratory, single-centre, internal validation only, small sample). Never upgrade a finding beyond the row\'s wording (no "accurate", "successful" or "superior" unless the row says so).',
+  '9. Distinguish surrogate endpoints (AUC, implantation, clinical pregnancy, blastocyst yield) from live birth and patient-important outcomes.',
+  '10. Never use animal, in-vitro or laboratory-only studies as evidence about patients.',
+  '11. Describe what a society recommends ONLY if that guideline is in the provided guidelines array. If the guidelines array is empty, the recommendations statement must read exactly: "Current recommendations: No society guideline addressing this question was retrieved."',
+  '12. Never make absence claims (e.g. "no adverse events were reported") unless a row explicitly states it. Omit background epidemiology or cost figures that no row supports.',
+  '13. Explicitly confront the strongest contradictory, null or negative evidence in the table; do not present only supportive findings.'
+].join('\n');
+
 function buildSynthesisPrompt(topic, articleType, extractions, guidelines = [], queryMeta = {}, rejectionFeedback = '') {
   const type = ['commentary', 'narrative', 'rapid'].includes(articleType) ? articleType : 'commentary';
+  const recLine = guidelines && guidelines.length
+    ? 'Begin the recommendations subsection with "Current recommendations: " and summarize only the provided guidelines.'
+    : 'Write the recommendations subsection as exactly: "Current recommendations: No society guideline addressing this question was retrieved."';
   const structureNote = type === 'commentary'
     ? [
-        'Article type: Publication-Grade Scientific Commentary Paper (Vancouver Style).',
-        'Title: Informative clinical title stating the central argument/answer (never a generic "Literature Review Draft" title).',
-        'Abstract (250-300 words structured): background (epidemiological/clinical context & dilemma), objective (formulated clinical/PICO question), results (quantitative & thematic synthesis of RCTs, systematic reviews, and primary studies with exact metrics), conclusion (actionable clinical bottom line & certainty).',
-        'Introduction (2-3 paragraphs with subheaders 1.1, 1.2, 1.3): 1.1 Clinical Problem & Burden; 1.2 Biological, Pharmacological, or Methodological Plausibility; 1.3 Clinical Rationale, Equipoise & Central Thesis.',
-        'Results (Thematic Synthesis with numbered subheaders 3.1, 3.2, 3.3...): Organize by Primary Clinical Outcomes, Secondary & Subgroup Outcomes, Validation/Diagnostic Performance, and Safety/Tolerability. Explicitly contrast conflicting findings across studies.',
-        'Discussion (Structured with numbered subheaders 4.1-4.4): 4.1 Current Recommendations & Guideline Alignment (MUST begin with "Current recommendations: ..."); 4.2 Subgroup Heterogeneity & Clinical Nuances; 4.3 Methodological Quality, Risk of Bias & Limitations (external validation, calibration, blinding, PROBAST/RoB, RCT gaps); 4.4 Controversies, Knowledge Gaps & Research Agenda (reporting standards such as CONSORT/PRISMA/TRIPOD+AI/CONSORT-AI).',
-        'Conclusion (1-2 decisive paragraphs): Directly answer the clinical question, delineate first-line vs phenotype-specific approaches, and state priority future trials.'
+        'Article type: Scientific Commentary (argument-led, Vancouver style). It is NOT a systematic review and must not imitate IMRaD.',
+        'title: An argumentative title that states the position taken on the question.',
+        'thesis: One sentence stating the central argument.',
+        'abstractObj (180-220 words in total): background (2 sentences of context), objective (the argument this commentary makes), results (the key evidence for AND against, with exact figures and citations), conclusion (the position taken and what evidence would change it).',
+        'intro (2 paragraphs, subheaders "1.1 The question and why it matters" and "1.2 Central argument").',
+        'results = "Appraisal of the Evidence" (3-4 thematic subsections numbered 3.1, 3.2, 3.3 ... whose headings you choose from what the evidence actually shows, e.g. discrimination versus clinical impact, validation and generalisability, decisive trials). Do NOT include fixed template headings such as Safety/Tolerability unless the table reports safety data.',
+        `discussion = "Counterpoints, Implications & Research Agenda" with subsections: 4.1 Current recommendations (${recLine}); 4.2 The strongest counter-argument and how it is answered; 4.3 What would make these tools ready (concrete evidentiary criteria, e.g. external validation, calibration, prospective impact studies or randomized trials with live-birth outcomes, TRIPOD+AI/CONSORT-AI reporting); 4.4 Research agenda.`,
+        'conclusion (1 paragraph): a direct answer to the question, consistent with the evidence presented.',
+        'Length: intro + results + discussion + conclusion together 900-1300 words.'
       ].join('\n')
     : type === 'rapid'
       ? [
-          'Article type: Publication-Grade Rapid Review (Vancouver Style).',
-          'Title: Concise, informative clinical title reflecting the evaluated question.',
-          'Abstract (200-250 words structured): background, objective, results (key quantitative findings), conclusion (actionable clinical takeaway).',
-          'Introduction (2 paragraphs): Clinical burden/rationale and rapid-review scope/objective.',
-          'Results (Thematic Synthesis with numbered subheaders 3.1, 3.2...): Time-bounded evidence mapping grouped by Primary Outcomes, Subgroup/Secondary Findings, and Safety.',
-          'Discussion (4.1-4.3): 4.1 Current Recommendations & Guideline Alignment (MUST begin with "Current recommendations: ..."); 4.2 Methodological Quality & Rapid-Review Limitations; 4.3 Practice Implications.',
-          'Conclusion (1-2 paragraphs): Concise synthesis of key evidence and certainty.'
+          'Article type: Rapid Review (Vancouver style).',
+          'Title: Concise, informative title reflecting the evaluated question.',
+          'Abstract (200-250 words structured): background, objective, results (key quantitative findings), conclusion (takeaway with certainty).',
+          'Introduction (2 paragraphs): clinical rationale and rapid-review scope.',
+          'Results (thematic synthesis, numbered 3.1, 3.2 ...): grouped by the outcomes the evidence actually reports; include safety only if reported.',
+          `Discussion (4.1-4.3): 4.1 Current recommendations (${recLine}); 4.2 Methodological quality and rapid-review limitations; 4.3 Practice implications.`,
+          'Conclusion (1-2 paragraphs): concise synthesis of key evidence and certainty.'
         ].join('\n')
       : [
-          'Article type: Publication-Grade Narrative Review (Vancouver Style).',
-          'Title: Clear, publication-ready clinical title reflecting the review scope (never generic "Literature Review Draft").',
-          'Abstract (250-300 words structured): background (clinical context & rationale), objective (review question & scope), results (thematic synthesis across study designs with exact metrics from the Extraction Table), conclusion (clinical bottom line & evidence certainty).',
-          'Introduction (2-3 paragraphs with subheaders 1.1, 1.2, 1.3): 1.1 Clinical Problem & Burden; 1.2 Biological, Pharmacological, or Mechanistic Plausibility; 1.3 Rationale & Review Objective.',
-          'Results (Thematic Evidence Synthesis with numbered subheaders 3.1, 3.2, 3.3...): Synthesize studies thematically by Primary Clinical Outcomes, Secondary & Subgroup Outcomes, Safety/Tolerability, and Evidence Tier (RCTs, systematic reviews, observational cohorts)—never a bare bullet list. Explicitly highlight agreement and conflicting findings.',
-          'Discussion (Structured with numbered subheaders 4.1-4.4): 4.1 Current Recommendations & Guideline Alignment (MUST begin with "Current recommendations: ..."); 4.2 Subgroup Heterogeneity & Clinical Nuances; 4.3 Methodological Quality, Risk of Bias & Limitations; 4.4 Controversies, Knowledge Gaps & Future Research Priorities.',
-          'Conclusion (1-2 decisive paragraphs): Actionable clinical summary, practice implications, and future research priorities.'
+          'Article type: Narrative Review (Vancouver style).',
+          'Title: Clear, informative title reflecting the review scope (never generic "Literature Review Draft").',
+          'Abstract (250-300 words structured): background, objective, results (thematic synthesis with exact figures), conclusion (bottom line and certainty).',
+          'Introduction (subheaders 1.1, 1.2, 1.3): problem and burden (only if a row supports it), plausibility, rationale and objective.',
+          'Results (thematic synthesis, numbered 3.1, 3.2, 3.3 ...): organized by the outcomes and evidence tiers actually present; highlight agreement and conflict; include safety only if reported. Never a bare bullet list.',
+          `Discussion (4.1-4.4): 4.1 Current recommendations (${recLine}); 4.2 Heterogeneity and nuances; 4.3 Methodological quality, risk of bias and limitations; 4.4 Controversies, gaps and research priorities.`,
+          'Conclusion (1-2 paragraphs): summary, implications and research priorities.'
         ].join('\n');
 
   const systemPrompt = [
-    'You are a rigorous biomedical scientific writer authoring a peer-review-ready manuscript.',
+    'You are a rigorous biomedical scientific writer.',
     'CRITICAL GROUNDING & VANCOUVER CITATION RULES:',
     '1. Write ONLY from the provided Extraction Table, Guidelines, and Search Metadata (Zero Hallucination).',
     '2. Every sentence that states a clinical, mechanistic, or empirical finding MUST end with bracketed sequential Vancouver citation IDs (e.g. [1] or [1,3]) matching valid refId integers in the Extraction Table.',
     '3. NEVER cite a refId that does not exist in the Extraction Table, and NEVER use author-year citations like (Smith 2024).',
     '4. NEVER state any number, percentage, OR/RR/HR, AUC, sample size, p-value, or metric that does not appear verbatim in the cited Extraction Table row(s) or Search Metadata.',
-    '5. Never write generic filler claims. Synthesize thematically in cohesive academic prose rather than flat study-by-study bullet lists.',
+    '5. Never write generic filler claims. Synthesize thematically in cohesive academic prose rather than flat study-by-study lists.',
+    EVIDENCE_RULES,
     structureNote,
-    'Return strict JSON with keys: title, thesis, abstractObj { background, objective, results, conclusion }, intro, results, discussion, conclusion.'
+    'Return strict JSON with keys: title, thesis, abstractObj { background, objective, results, conclusion }, intro, results, discussion, conclusion. Use "\\n" between a subsection heading and its paragraph.'
   ].join('\n');
 
   const payload = {
@@ -234,7 +252,7 @@ function buildSynthesisPrompt(topic, articleType, extractions, guidelines = [], 
     guidelines,
     searchMeta: queryMeta
   };
-  let userPrompt = `Synthesize the ${type} JSON from this extraction table:\n${JSON.stringify(payload)}`;
+  let userPrompt = `Write the ${type} JSON from this extraction table:\n${JSON.stringify(payload)}`;
   if (rejectionFeedback) {
     userPrompt += `\n\nPREVIOUS DRAFT REJECTED FOR GROUNDING ERRORS. Fix these exact issues:\n${rejectionFeedback}`;
   }
@@ -251,6 +269,87 @@ function extractNumericClaims(sentence) {
   return matches
     .map(m => m.replace(/,/g, '').replace(/%$/, '').trim())
     .filter(m => m.length > 0);
+}
+
+// Canonical metric labels used to check that a figure is attributed to the same metric as in the source.
+const METRIC_LABELS = [
+  ['auc', /\b(?:auc|auroc|roc-auc|area under (?:the )?(?:receiver operating characteristic |roc )?curve|c-statistic|c-index)\b/i],
+  ['accuracy', /\b(?:balanced accuracy|accuracy)\b/i],
+  ['sensitivity', /\b(?:sensitivity|recall)\b/i],
+  ['specificity', /\bspecificity\b/i],
+  ['ppv', /\b(?:ppv|positive predictive value|precision)\b/i],
+  ['npv', /\b(?:npv|negative predictive value)\b/i],
+  ['kappa', /\bkappa\b/i],
+  ['kendall', /\bkendall/i],
+  ['r2', /(?:\bR\s?2\b|R²|\bR\^2)/],
+  ['f1', /\bF1\b/i]
+];
+
+function normNumText(text) {
+  return String(text || '').replace(/(\d),(\d{3})/g, '$1$2').replace(/\s+/g, ' ');
+}
+
+function stripForNumbers(sentence) {
+  return normNumText(String(sentence || '')
+    .replace(/\[(\d+(?:,\s*\d+)*)\]/g, ' ')
+    .replace(/\b(?:19|20)\d{2}\b/g, ' ')
+    .replace(/(?:^|\s)\d+\.\d+(?=\s+[A-Z])/g, ' '));
+}
+
+// Numbers stated as percentages (including both ends of ranges such as "10-15%").
+function percentNumbers(text) {
+  const set = new Set();
+  const t = normNumText(text);
+  const re = /(\d+(?:\.\d+)?)(?:\s*(?:[-–‑]|to)\s*(\d+(?:\.\d+)?))?\s*%/g;
+  let m;
+  while ((m = re.exec(t))) {
+    set.add(m[1]); set.add(String(parseFloat(m[1])));
+    if (m[2]) { set.add(m[2]); set.add(String(parseFloat(m[2]))); }
+  }
+  return set;
+}
+
+// Map number -> set of metric labels appearing within ~40 characters before it.
+function labelledNumbers(text) {
+  const map = new Map();
+  const t = normNumText(text);
+  const re = /\d+(?:\.\d+)?/g;
+  let m;
+  while ((m = re.exec(t))) {
+    const before = t.slice(Math.max(0, m.index - 40), m.index);
+    let best = null; let bestPos = -1;
+    METRIC_LABELS.forEach(([label, rx]) => {
+      const g = new RegExp(rx.source, rx.flags.includes('g') ? rx.flags : rx.flags + 'g');
+      let mm;
+      while ((mm = g.exec(before))) { if (mm.index > bestPos) { bestPos = mm.index; best = label; } }
+    });
+    if (best) {
+      [m[0], String(parseFloat(m[0]))].forEach(k => {
+        if (!map.has(k)) map.set(k, new Set());
+        map.get(k).add(best);
+      });
+    }
+  }
+  return map;
+}
+
+// Label for each number in a sentence: the closest metric word within 25 characters before it.
+function sentenceNumberLabels(sentence) {
+  const out = new Map();
+  const t = stripForNumbers(sentence);
+  const re = /\d+(?:\.\d+)?/g;
+  let m;
+  while ((m = re.exec(t))) {
+    const before = t.slice(Math.max(0, m.index - 25), m.index);
+    let best = null; let bestPos = -1;
+    METRIC_LABELS.forEach(([label, rx]) => {
+      const g = new RegExp(rx.source, rx.flags.includes('g') ? rx.flags : rx.flags + 'g');
+      let mm;
+      while ((mm = g.exec(before))) { if (mm.index > bestPos) { bestPos = mm.index; best = label; } }
+    });
+    if (best && !out.has(m[0])) out.set(m[0], best);
+  }
+  return out;
 }
 
 function numberTokens(value) {
@@ -340,8 +439,28 @@ function verifySynthesisGrounding(synthesis, extractions, queryMeta = {}) {
     let numericOk = true;
     if (hasNumbers) {
       const citedNums = new Set();
+      const citedText = citedIds.map(id => Object.values(extById.get(id) || {}).join(' ; ')).join(' || ');
       citedIds.forEach(id => numberTokens(extById.get(id) || {}).forEach(n => citedNums.add(n)));
-      const missingNums = nums.filter(num => !citedNums.has(num) && !citedNums.has(String(parseFloat(num))) && !(aboutCorpus && metaNums.has(num)));
+      const rowPercents = percentNumbers(citedText);
+      const rowLabels = labelledNumbers(citedText);
+      const sentPercents = percentNumbers(stripForNumbers(sent));
+      const sentLabels = sentenceNumberLabels(sent);
+      const has = num => citedNums.has(num) || citedNums.has(String(parseFloat(num)));
+      const missingNums = nums.filter(num => {
+        if (aboutCorpus && metaNums.has(num)) return false;
+        // A percentage must be a percentage in the source (or the same value as a proportion, e.g. 45.2% = 0.452).
+        if (sentPercents.has(num)) {
+          if (rowPercents.has(num) || rowPercents.has(String(parseFloat(num)))) return false;
+          const asProportion = String(parseFloat((parseFloat(num) / 100).toFixed(6)));
+          return !citedNums.has(asProportion);
+        }
+        if (!has(num)) return true;
+        // A figure labelled with a metric must carry the same label in the source when the source labels it.
+        const label = sentLabels.get(num);
+        const srcLabels = rowLabels.get(num) || rowLabels.get(String(parseFloat(num)));
+        if (label && srcLabels && srcLabels.size && !srcLabels.has(label)) return true;
+        return false;
+      });
       if (missingNums.length > 0) {
         numericOk = false;
         numericMismatches.push({ sentence: sent, missingNumbers: missingNums, citedIds });

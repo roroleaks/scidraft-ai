@@ -132,3 +132,56 @@ test('synthesize: repair pass is skipped when the request deadline is too close 
   assert.strictEqual(calls, 1);
   assert.ok(/Skipped repair pass/.test(res.json.regenerationError));
 });
+
+test('verifier: a coincidental integer match no longer verifies a percentage claim', () => {
+  const rows = [{ refId: 1, key_metric_with_ci: 'Pregnancy grading: Level IV (Total Score 15-16), 0.55; Level I (Total Score 4-10), 0.07' }];
+  const g = generateHandler.verifySynthesisGrounding({ abstractObj: {}, intro: 'Infertility affects an estimated 10–15% of couples worldwide [1].', results: '', discussion: '', conclusion: '' }, rows);
+  assert.strictEqual(g.numericMismatches.length, 1);
+});
+
+test('verifier: proportion-to-percentage conversion is accepted', () => {
+  const rows = [{ refId: 1, key_metric_with_ci: 'clinical pregnancy increased from 0.452 to 0.512' }];
+  const g = generateHandler.verifySynthesisGrounding({ abstractObj: {}, intro: '', results: 'Clinical pregnancy rose from 45.2% to 51.2% with decision support [1].', discussion: '', conclusion: '' }, rows);
+  assert.strictEqual(g.numericMismatches.length, 0);
+});
+
+test('verifier: a figure attributed to the wrong metric is flagged', () => {
+  const rows = [{ refId: 1, key_metric_with_ci: 'Random Forest achieved the highest accuracy (0.83), AUROC (0.95)' }];
+  const ok = generateHandler.verifySynthesisGrounding({ abstractObj: {}, intro: '', results: 'The Random Forest model reached an AUROC of 0.95 and accuracy of 0.83 [1].', discussion: '', conclusion: '' }, rows);
+  assert.strictEqual(ok.numericMismatches.length, 0, JSON.stringify(ok.numericMismatches));
+  const bad = generateHandler.verifySynthesisGrounding({ abstractObj: {}, intro: '', results: 'The Random Forest model reached an accuracy of 0.95 in external validation [1].', discussion: '', conclusion: '' }, rows);
+  assert.strictEqual(bad.numericMismatches.length, 1);
+});
+
+test('prompt: commentary is argument-led and forbids invented guideline claims when none were retrieved', () => {
+  const { systemPrompt } = generateHandler.buildSynthesisPrompt('Are AI models ready?', 'commentary', [{ refId: 1 }], []);
+  assert.ok(/not imitate IMRaD/i.test(systemPrompt));
+  assert.ok(/No society guideline addressing this question was retrieved/.test(systemPrompt));
+  assert.ok(/Do NOT include fixed template headings/.test(systemPrompt));
+  assert.ok(/strongest contradictory/.test(systemPrompt));
+});
+
+test('query plan: free-text leftovers are optional and study-type concepts are not screen-required', () => {
+  const Q = require('../lib/query.js');
+  const plan = Q.buildQueryPlan('Artificial Intelligence in Assisted Reproduction: Are Current Prediction Models Ready for Clinical Decision-Making?');
+  const leftover = plan.concepts.find(c => !c.fromPack);
+  assert.ok(leftover && leftover.optional, 'decision-making must be optional');
+  const pred = plan.concepts.find(c => /prediction/.test(c.id));
+  assert.ok(pred && pred.screenOptional && !pred.optional, 'prediction stays in the query but is not screen-required');
+  const pm = Q.renderPubMedQuery(plan, { yearRange: 5 });
+  assert.ok(!/decision-making/i.test(pm), 'optional concept must not be ANDed into the PubMed query');
+  assert.deepStrictEqual(Q.screeningConcepts(plan).map(c => c.id).sort(), ['ai_ml', 'reproductive_medicine'].sort());
+});
+
+test('pool selection: decisive designs are kept and guidelines are capped before screening', async () => {
+  const mod = await import(pathToFileURL(path.join(__dirname, '..', 'lib', 'parse', 'papers.js')).href);
+  const mk = (i, extra = {}) => ({ title: `Paper ${i}`, pmid: String(1000 + i), source: 'pubmed', sources: ['PubMed'], year: 2025, citedBy: i, ...extra });
+  const pool = [
+    ...Array.from({ length: 40 }, (_, i) => mk(i)),
+    ...Array.from({ length: 10 }, (_, i) => mk(100 + i, { isGuideline: true })),
+    mk(200, { priorityDesign: true, citedBy: 0 })
+  ];
+  const { selected } = mod.balanceAndCapRatio(pool, 30, ['pubmed', 'epmc']);
+  assert.ok(selected.some(p => p.pmid === '1200'), 'RCT/SR priority record must be selected');
+  assert.ok(selected.filter(p => p.isGuideline).length <= 5, 'guidelines capped at 5');
+});

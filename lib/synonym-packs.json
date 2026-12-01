@@ -58,7 +58,8 @@
       "terms": [
         "artificial intelligence", "machine learning", "deep learning", "neural network",
         "large language model", "large language models", "llm", "llms", "chatgpt", "gpt-4",
-        "generative ai", "convolutional neural network", "random forest", "support vector machine"
+        "generative ai", "convolutional neural network", "random forest", "support vector machine",
+        "artificial neural network", "artificial neural networks", "artificial networks", "neural networks", "deep neural network", "convolutional neural networks", "explainable artificial intelligence", "xai", "gradient boosting", "xgboost", "lightgbm", "computer vision", "federated learning", "supervised learning"
       ],
       "mesh": [
         "Artificial Intelligence", "Machine Learning", "Deep Learning"
