@@ -35,7 +35,43 @@ function extractJsonPayload(rawText) {
   return JSON.parse(slice);
 }
 
+function makeProviderError(providerName, res) {
+  const err = new Error(`${providerName} HTTP ${res.status}`);
+  err.status = res.status === 429 ? 429 : 502;
+  err.providerStatus = res.status;
+  const ra = res.headers && typeof res.headers.get === 'function' ? res.headers.get('retry-after') : null;
+  const raSec = ra != null ? parseFloat(ra) : NaN;
+  if (Number.isFinite(raSec) && raSec >= 0) err.retryAfterSec = raSec;
+  return err;
+}
+
+const sleepMs = ms => new Promise(r => setTimeout(r, ms));
+
+// Retries provider rate limits (429) and transient 5xx inside a fixed time budget so a
+// single short burst does not fail the whole request.
 async function callLLMProvider(systemPrompt, userPrompt, opts = {}) {
+  const maxAttempts = opts.maxAttempts || 3;
+  const deadline = Date.now() + (opts.budgetMs || 40000);
+  let lastErr;
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      return await callLLMProviderOnce(systemPrompt, userPrompt, opts);
+    } catch (err) {
+      lastErr = err;
+      const retryable = err && (err.providerStatus === 429 || (err.providerStatus >= 500 && err.providerStatus < 600));
+      if (!retryable || attempt === maxAttempts) throw err;
+      const waitMs = Math.min(
+        Number.isFinite(err.retryAfterSec) ? err.retryAfterSec * 1000 + 250 : 2000 * attempt,
+        15000
+      );
+      if (Date.now() + waitMs > deadline) throw err;
+      await (opts.sleep || sleepMs)(waitMs);
+    }
+  }
+  throw lastErr;
+}
+
+async function callLLMProviderOnce(systemPrompt, userPrompt, opts = {}) {
   const env = opts.env || process.env;
   const cfg = getLLMConfig(env);
   if (!cfg.apiKey) {
@@ -47,7 +83,7 @@ async function callLLMProvider(systemPrompt, userPrompt, opts = {}) {
   const fetchFn = opts.fetchImpl || (typeof fetch === 'function' ? fetch : null);
   if (!fetchFn) throw new Error('Fetch implementation unavailable');
 
-  const signal = opts.signal || (typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(45000) : undefined);
+  const signal = opts.signal || (typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(30000) : undefined);
 
   if (cfg.provider === 'anthropic') {
     const url = (cfg.baseUrl || 'https://api.anthropic.com') + '/v1/messages';
@@ -67,7 +103,7 @@ async function callLLMProvider(systemPrompt, userPrompt, opts = {}) {
         messages: [{ role: 'user', content: userPrompt }]
       })
     });
-    if (!res.ok) throw new Error(`Anthropic HTTP ${res.status}`);
+    if (!res.ok) throw makeProviderError('Anthropic', res);
     const data = await res.json();
     return (data.content || []).map(c => c.text || '').join('\n');
   }
@@ -89,7 +125,7 @@ async function callLLMProvider(systemPrompt, userPrompt, opts = {}) {
         }
       })
     });
-    if (!res.ok) throw new Error(`Gemini HTTP ${res.status}`);
+    if (!res.ok) throw makeProviderError('Gemini', res);
     const data = await res.json();
     return data.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('\n') || '';
   }
@@ -106,6 +142,7 @@ async function callLLMProvider(systemPrompt, userPrompt, opts = {}) {
     body: JSON.stringify({
       model: cfg.model,
       temperature: 0.2,
+      max_tokens: opts.maxTokens || 4000,
       response_format: { type: 'json_object' },
       messages: [
         { role: 'system', content: systemPrompt },
@@ -113,7 +150,7 @@ async function callLLMProvider(systemPrompt, userPrompt, opts = {}) {
       ]
     })
   });
-  if (!res.ok) throw new Error(`OpenAI HTTP ${res.status}`);
+  if (!res.ok) throw makeProviderError('LLM provider', res);
   const data = await res.json();
   return data.choices?.[0]?.message?.content || '';
 }
@@ -122,7 +159,8 @@ function buildExtractionPrompt(papers) {
   const systemPrompt = [
     'You are a biomedical evidence extraction engine.',
     'Extract structured facts ONLY from the provided paper titles, abstracts, and metadata.',
-    'Never invent sample sizes, metrics, confidence intervals, or conclusions not present in the source text.',
+    'Never invent sample sizes, metrics, confidence intervals, or conclusions not present in the source text. Use null when a field is not reported. authors_conclusion must paraphrase the stated results/conclusion, never the study aim. Keep the authors\' own caveats (e.g. exploratory, single-centre, no external validation).',
+    'You MUST return exactly one object for EVERY paper provided (same count, same order), each carrying its refId.',
     'Return strict JSON: { "extractions": [ ... ] } with one object per paper in the exact order provided.',
     'Each object must have keys: refId (integer 1..N), design, population_setting, n, model_type, validation_type, outcome, key_metric_with_ci, risk_of_bias_notes, authors_conclusion, verbatim_supporting_sentence.'
   ].join(' ');
@@ -135,7 +173,7 @@ function buildExtractionPrompt(papers) {
     journal: p.journalAbbrev || p.journal || '',
     pubTypes: Array.isArray(p.pubTypes) ? p.pubTypes : (p.pubType ? [p.pubType] : []),
     title: p.title || '',
-    abstract: String(p.abstract || '').slice(0, 1400)
+    abstract: String(p.abstract || '').slice(0, 2400)
   }));
 
   const userPrompt = `Extract structured evidence JSON for these ${compactPapers.length} papers:\n${JSON.stringify(compactPapers, null, 2)}`;
@@ -213,10 +251,30 @@ function extractNumericClaims(sentence) {
     .filter(m => m.length > 0);
 }
 
+function numberTokens(value) {
+  const set = new Set();
+  const text = typeof value === 'string' ? value : JSON.stringify(value || {});
+  (text.replace(/(\d),(\d{3})/g, '$1$2').match(/\d+(?:\.\d+)?/g) || []).forEach(n => {
+    set.add(n);
+    if (n.includes('.')) set.add(String(parseFloat(n)));
+  });
+  return set;
+}
+
+function metaNumberTokens(queryMeta = {}) {
+  const set = new Set();
+  const walk = v => {
+    if (typeof v === 'number' && Number.isFinite(v)) set.add(String(v));
+    else if (v && typeof v === 'object') Object.values(v).forEach(walk);
+  };
+  walk(queryMeta);
+  return set;
+}
+
 function verifySynthesisGrounding(synthesis, extractions, queryMeta = {}) {
   const validIds = new Set((extractions || []).map(e => Number(e.refId)));
   const extById = new Map((extractions || []).map(e => [Number(e.refId), e]));
-  const metaBlob = JSON.stringify(queryMeta || {}).replace(/,/g, '');
+  const metaNums = metaNumberTokens(queryMeta);
 
   const sections = [
     synthesis?.abstractObj?.background || '',
@@ -257,8 +315,13 @@ function verifySynthesisGrounding(synthesis, extractions, queryMeta = {}) {
     const hasNumbers = nums.length > 0;
     const looksLikeEmpiricalClaim = hasNumbers || /\b(auc|roc|sensitivity|specificity|accuracy|hallucinat|cohort|trial|rct|retrospective|prospective|outperform|inferior|superior|demonstrated|reported|showed|found|observed|concluded|meta-analysis|systematic review|guideline)\b/i.test(sent);
 
+    // Search-metadata numbers (records identified/included, year bounds) may only support
+    // sentences that are about the search corpus itself.
+    const aboutCorpus = /\b(records?|studies|articles|papers|publications|included|identified|retrieved|screened|deduplicated|databases?|searched)\b/i.test(sent);
     if (citedIds.length === 0) {
-      if (looksLikeEmpiricalClaim) {
+      if (hasNumbers && aboutCorpus && nums.every(num => metaNums.has(num))) {
+        groundedCount++;
+      } else if (looksLikeEmpiricalClaim) {
         ungroundedSentences.push(sent);
       } else {
         groundedCount++;
@@ -274,11 +337,9 @@ function verifySynthesisGrounding(synthesis, extractions, queryMeta = {}) {
     // Verify any numeric claims against cited extraction rows (or searchMeta counts)
     let numericOk = true;
     if (hasNumbers) {
-      const citedBlob = citedIds
-        .map(id => JSON.stringify(extById.get(id) || {}))
-        .join(' ')
-        .replace(/,/g, '');
-      const missingNums = nums.filter(num => !citedBlob.includes(num) && !metaBlob.includes(num));
+      const citedNums = new Set();
+      citedIds.forEach(id => numberTokens(extById.get(id) || {}).forEach(n => citedNums.add(n)));
+      const missingNums = nums.filter(num => !citedNums.has(num) && !citedNums.has(String(parseFloat(num))) && !(aboutCorpus && metaNums.has(num)));
       if (missingNums.length > 0) {
         numericOk = false;
         numericMismatches.push({ sentence: sent, missingNumbers: missingNums, citedIds });
@@ -408,7 +469,9 @@ async function generateHandler(req, res, deps = {}) {
       let grounding = verifySynthesisGrounding(synthesis, extractions, queryMeta);
       let regenerated = false;
 
-      if (!grounding.passed) {
+      let regenerationError = null;
+      const hasHardErrors = grounding.invalidCitations.length > 0 || grounding.numericMismatches.length > 0;
+      if (!grounding.passed && hasHardErrors) {
         const feedbackParts = [];
         if (grounding.invalidCitations.length) {
           feedbackParts.push('Invalid citation IDs: ' + JSON.stringify(grounding.invalidCitations));
@@ -419,16 +482,27 @@ async function generateHandler(req, res, deps = {}) {
         if (grounding.ungroundedSentences.length) {
           feedbackParts.push('Uncited or ungrounded sentences: ' + JSON.stringify(grounding.ungroundedSentences.slice(0, 5)));
         }
-        regenerated = true;
-        prompt = buildSynthesisPrompt(topic, articleType, extractions, guidelines, queryMeta, feedbackParts.join('\n'));
-        raw = await llmCall(prompt.systemPrompt, prompt.userPrompt);
-        synthesis = extractJsonPayload(raw);
-        grounding = verifySynthesisGrounding(synthesis, extractions, queryMeta);
+        try {
+          prompt = buildSynthesisPrompt(topic, articleType, extractions, guidelines, queryMeta, feedbackParts.join('\n'));
+          const raw2 = await llmCall(prompt.systemPrompt, prompt.userPrompt);
+          const synthesis2 = extractJsonPayload(raw2);
+          const grounding2 = verifySynthesisGrounding(synthesis2, extractions, queryMeta);
+          regenerated = true;
+          // Keep whichever draft has fewer verification failures.
+          const failCount = g => g.invalidCitations.length + g.numericMismatches.length + g.ungroundedSentences.length;
+          if (failCount(grounding2) <= failCount(grounding)) {
+            synthesis = synthesis2;
+            grounding = grounding2;
+          }
+        } catch (regenErr) {
+          // A failed repair call must not throw away the first, already-verified draft.
+          regenerationError = regenErr.message || 'Regeneration failed';
+        }
       }
 
       res.statusCode = 200;
       res.setHeader('Content-Type', 'application/json; charset=utf-8');
-      res.end(JSON.stringify({ synthesis, grounding, regenerated }));
+      res.end(JSON.stringify({ synthesis, grounding, regenerated, regenerationError }));
       return;
     }
 
@@ -438,7 +512,15 @@ async function generateHandler(req, res, deps = {}) {
   } catch (err) {
     res.statusCode = err.status || 502;
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
-    res.end(JSON.stringify({ error: err.message || 'LLM generation failed' }));
+    const payload = { error: err.message || 'LLM generation failed' };
+    if (err.status === 429) {
+      payload.reason = 'provider_rate_limited';
+      payload.retryAfterSec = Number.isFinite(err.retryAfterSec) ? Math.ceil(err.retryAfterSec) : 20;
+      res.setHeader('Retry-After', String(payload.retryAfterSec));
+    } else if (err instanceof SyntaxError || /did not return JSON/i.test(payload.error)) {
+      payload.reason = 'invalid_model_output';
+    }
+    res.end(JSON.stringify(payload));
   }
 }
 
