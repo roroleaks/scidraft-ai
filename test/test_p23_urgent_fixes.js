@@ -122,3 +122,13 @@ test('compactAbstractForLLM keeps RESULTS and CONCLUSIONS when shortening', asyn
   assert.ok(out.includes('exploratory'));
   assert.ok(out.length < abs.length);
 });
+
+test('synthesize: repair pass is skipped when the request deadline is too close (no 504)', async () => {
+  let calls = 0;
+  const callLLM = async () => { calls++; return JSON.stringify({ title: 'T', abstractObj: {}, intro: '', results: 'Accuracy was 99% in the cohort [1].', discussion: '', conclusion: '' }); };
+  const res = makeRes();
+  await generateHandler(req({ mode: 'synthesize', topic: 'AI in IVF', extractions }), res, { env, callLLM, requestBudgetMs: 10000 });
+  assert.strictEqual(res.statusCode, 200);
+  assert.strictEqual(calls, 1);
+  assert.ok(/Skipped repair pass/.test(res.json.regenerationError));
+});

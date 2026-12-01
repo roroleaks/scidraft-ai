@@ -51,11 +51,12 @@ const sleepMs = ms => new Promise(r => setTimeout(r, ms));
 // single short burst does not fail the whole request.
 async function callLLMProvider(systemPrompt, userPrompt, opts = {}) {
   const maxAttempts = opts.maxAttempts || 3;
-  const deadline = Date.now() + (opts.budgetMs || 40000);
+  const deadline = Date.now() + (Number.isFinite(opts.budgetMs) ? opts.budgetMs : 40000);
   let lastErr;
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     try {
-      return await callLLMProviderOnce(systemPrompt, userPrompt, opts);
+      const remaining = deadline - Date.now();
+      return await callLLMProviderOnce(systemPrompt, userPrompt, { ...opts, timeoutMs: Math.min(30000, remaining) });
     } catch (err) {
       lastErr = err;
       const retryable = err && (err.providerStatus === 429 || (err.providerStatus >= 500 && err.providerStatus < 600));
@@ -83,7 +84,8 @@ async function callLLMProviderOnce(systemPrompt, userPrompt, opts = {}) {
   const fetchFn = opts.fetchImpl || (typeof fetch === 'function' ? fetch : null);
   if (!fetchFn) throw new Error('Fetch implementation unavailable');
 
-  const signal = opts.signal || (typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(30000) : undefined);
+  const perCallMs = Math.max(5000, Math.min(30000, Number(opts.timeoutMs) || 30000));
+  const signal = opts.signal || (typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(perCallMs) : undefined);
 
   if (cfg.provider === 'anthropic') {
     const url = (cfg.baseUrl || 'https://api.anthropic.com') + '/v1/messages';
@@ -429,7 +431,11 @@ async function generateHandler(req, res, deps = {}) {
   }
 
   const mode = String(body?.mode || '').trim();
-  const llmCall = deps.callLLM || ((sys, usr) => callLLMProvider(sys, usr, { env, fetchImpl: deps.fetchImpl }));
+  // Hard request deadline kept below the platform limit (maxDuration 60 s) so we answer
+  // with a usable result instead of being killed with a 504.
+  const requestDeadline = Date.now() + (Number(deps.requestBudgetMs) || 52000);
+  const remainingMs = () => requestDeadline - Date.now();
+  const llmCall = deps.callLLM || ((sys, usr) => callLLMProvider(sys, usr, { env, fetchImpl: deps.fetchImpl, budgetMs: Math.max(0, remainingMs() - 2000) }));
 
   try {
     if (mode === 'extract') {
@@ -471,7 +477,9 @@ async function generateHandler(req, res, deps = {}) {
 
       let regenerationError = null;
       const hasHardErrors = grounding.invalidCitations.length > 0 || grounding.numericMismatches.length > 0;
-      if (!grounding.passed && hasHardErrors) {
+      if (!grounding.passed && hasHardErrors && remainingMs() < 22000) {
+        regenerationError = 'Skipped repair pass: not enough time left in this request';
+      } else if (!grounding.passed && hasHardErrors) {
         const feedbackParts = [];
         if (grounding.invalidCitations.length) {
           feedbackParts.push('Invalid citation IDs: ' + JSON.stringify(grounding.invalidCitations));
