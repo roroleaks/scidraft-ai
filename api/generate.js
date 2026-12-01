@@ -144,7 +144,7 @@ async function callLLMProviderOnce(systemPrompt, userPrompt, opts = {}) {
     body: JSON.stringify({
       model: cfg.model,
       temperature: 0.2,
-      max_tokens: opts.maxTokens || 4000,
+      max_tokens: opts.maxTokens || 5000,
       response_format: { type: 'json_object' },
       messages: [
         { role: 'system', content: systemPrompt },
@@ -191,7 +191,9 @@ const EVIDENCE_RULES = [
   '10. Never use animal, in-vitro or laboratory-only studies as evidence about patients.',
   '11. Describe what a society recommends ONLY if that guideline is in the provided guidelines array. If the guidelines array is empty, the recommendations statement must read exactly: "Current recommendations: No society guideline addressing this question was retrieved."',
   '12. Never make absence claims (e.g. "no adverse events were reported") unless a row explicitly states it. Omit background epidemiology or cost figures that no row supports.',
-  '13. Explicitly confront the strongest contradictory, null or negative evidence in the table; do not present only supportive findings.'
+  '13. Explicitly confront the strongest contradictory, null or negative evidence in the table; do not present only supportive findings.',
+  '14. When a row carries plausibility_flag, any figure you cite from it must be accompanied by an explicit caution in the same sentence (e.g. possible overfitting, data leakage, or lack of external validation). Do not describe such figures as "strong" or "excellent".',
+  '15. Write every count as digits ("20 studies", not "twenty studies") and only use counts that appear in the cited row. Use design words (prospective, randomized, externally validated, multicentre) and evaluative words (accurate, successful, superior, robust) only when the cited row itself uses them.'
 ].join('\n');
 
 function buildSynthesisPrompt(topic, articleType, extractions, guidelines = [], queryMeta = {}, rejectionFeedback = '') {
@@ -209,7 +211,7 @@ function buildSynthesisPrompt(topic, articleType, extractions, guidelines = [], 
         'results = "Appraisal of the Evidence" (3-4 thematic subsections numbered 3.1, 3.2, 3.3 ... whose headings you choose from what the evidence actually shows, e.g. discrimination versus clinical impact, validation and generalisability, decisive trials). Do NOT include fixed template headings such as Safety/Tolerability unless the table reports safety data.',
         `discussion = "Counterpoints, Implications & Research Agenda" with subsections: 4.1 Current recommendations (${recLine}); 4.2 The strongest counter-argument and how it is answered; 4.3 What would make these tools ready (concrete evidentiary criteria, e.g. external validation, calibration, prospective impact studies or randomized trials with live-birth outcomes, TRIPOD+AI/CONSORT-AI reporting); 4.4 Research agenda.`,
         'conclusion (1 paragraph): a direct answer to the question, consistent with the evidence presented.',
-        'Length: intro + results + discussion + conclusion together 900-1300 words.'
+        'LENGTH BUDGET (mandatory; count your words): intro 180-230 words; results 450-600 words, with every 3.x subsection containing at least 2 developed paragraphs that interpret (not just list) the evidence; discussion 320-420 words, with every 4.x subsection (except 4.1) containing at least one full paragraph; conclusion 100-140 words. Total body 1,050-1,350 words. A draft under 950 body words is incomplete.'
       ].join('\n')
     : type === 'rapid'
       ? [
@@ -285,8 +287,22 @@ const METRIC_LABELS = [
   ['f1', /\bF1\b/i]
 ];
 
+const NUMBER_WORDS = {
+  two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
+  eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17,
+  eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60,
+  seventy: 70, eighty: 80, ninety: 90
+};
+const COUNT_NOUNS = 'studies|trials|articles|reviews|papers|publications|patients|participants|women|men|couples|centres|centers|sites|clinics|cohorts|models|algorithms|embryos|cycles|datasets|records';
+const NUMBER_WORD_RE = new RegExp(`\\b(${Object.keys(NUMBER_WORDS).join('|')})\\b(?=(?:\\s+[a-z-]+){0,2}\\s+(?:${COUNT_NOUNS})\\b)`, 'gi');
+
+// "seven studies" -> "7 studies" so counts written as words are verified like digits.
+function numberWordsToDigits(text) {
+  return String(text || '').replace(NUMBER_WORD_RE, w => String(NUMBER_WORDS[w.toLowerCase()]));
+}
+
 function normNumText(text) {
-  return String(text || '')
+  return numberWordsToDigits(String(text || ''))
     .replace(/(\d),(\d{3})/g, '$1$2')
     .replace(/\b(\d{1,3})[\u00a0\u2009\u202f ](\d{3})(?![\d.,%])/g, '$1$2')
     .replace(/\s+/g, ' ');
@@ -355,6 +371,56 @@ function sentenceNumberLabels(sentence) {
   return out;
 }
 
+// Design and evaluative claims that must be supported by the cited rows' own wording.
+const CLAIM_TERMS = [
+  ['prospective', /\bprospective(?:ly)?\b/i, /\bprospective/i],
+  ['randomized', /\brandomi[sz]ed\b|\bRCTs?\b/, /randomi[sz]|\bRCT\b/i],
+  ['externally validated', /\bexternal(?:ly)?[\s-]+validat\w*|\bexternal validation\b/i, /\bexternal/i],
+  ['multicentre', /\bmulti-?cent(?:er|re|ric)\b/i, /multi-?cent|multi-?site|\bcent(?:er|re)s\b|\bclinics\b/i],
+  ['meta-analysis', /\bmeta-analys[ie]s\b/i, /meta-analy/i],
+  ['accurate', /\baccurate(?:ly)?\b/i, /\baccura/i],
+  ['successful', /\bsuccessful(?:ly)?\b/i, /success/i],
+  ['superior', /\bsuperior(?:ity)?\b/i, /superior|outperform/i],
+  ['outperformed', /\boutperform(?:ed|s|ing)?\b/i, /outperform|superior/i],
+  ['excellent', /\bexcellent\b/i, /excellent/i],
+  ['robust', /\brobust(?:ly)?\b/i, /robust/i]
+];
+// Hedged or negated sentences ("no prospective trials exist", "should be externally validated") are not claims.
+const HEDGE_RE = /\b(no|not|none|without|lack(?:s|ed|ing)?|absence|absent|need(?:s|ed)?|should|must|would|could|may|might|require[sd]?|call(?:s|ed)? for|future|warrant\w*|await\w*|unless|until|whether|if|rather than|instead of|only)\b/i;
+
+function unsupportedClaimTerms(sentence, citedText) {
+  if (HEDGE_RE.test(sentence)) return [];
+  return CLAIM_TERMS
+    .filter(([, inSentence, inSource]) => inSentence.test(sentence) && !inSource.test(citedText))
+    .map(([label]) => label);
+}
+
+// Discrimination/accuracy values this high, outside an RCT or meta-analysis, usually signal overfitting or leakage.
+const CAUTION_RE = /\b(overfit\w*|leak\w*|caution\w*|implausib\w*|optimis\w*|optimistic\w*|inflated|unvalidated|internal(?:ly)?[\s-]+validat\w*|not (?:been )?externally|without external|lack(?:s|ed|ing)? external|should be interpreted|too good|unusually high|exceptionally high|questionabl\w*|scepticism|skepticism)\b/i;
+const HIGH_METRIC_LABELS = new Set(['auc', 'accuracy', 'sensitivity', 'specificity']);
+
+function implausibleValues(rawText) {
+  if (/randomi[sz]ed controlled|meta-analy/i.test(rawText)) return [];
+  // Ignore confidence-interval clauses ("95% CI 0.999-1.000") — the point estimate is what matters.
+  const rowText = String(rawText || '').replace(/\(?\s*95\s*%\s*(?:CI|confidence interval)[^);]*\)?/gi, ' ');
+  const out = [];
+  const labelled = labelledNumbers(rowText);
+  const pct = percentNumbers(rowText);
+  labelled.forEach((labels, num) => {
+    const v = parseFloat(num);
+    if (![...labels].some(l => HIGH_METRIC_LABELS.has(l))) return;
+    if ((v >= 0.95 && v <= 1) || (pct.has(num) && v >= 95 && v <= 100)) out.push(num);
+  });
+  return [...new Set(out)];
+}
+
+function plausibilityFlagForRow(row) {
+  const vals = implausibleValues(Object.values(row || {}).join(' ; '));
+  return vals.length
+    ? `Very high performance (${vals.join(', ')}) outside a randomized trial or meta-analysis: possible overfitting, data leakage or spectrum bias; report with explicit caution.`
+    : '';
+}
+
 function numberTokens(value) {
   const set = new Set();
   const text = typeof value === 'string' ? value : JSON.stringify(value || {});
@@ -398,6 +464,8 @@ function verifySynthesisGrounding(synthesis, extractions, queryMeta = {}) {
   const invalidCitations = [];
   const numericMismatches = [];
   const ungroundedSentences = [];
+  const claimMismatches = [];
+  const plausibilityOmissions = [];
   let groundedCount = 0;
 
   for (const sent of sentences) {
@@ -473,7 +541,22 @@ function verifySynthesisGrounding(synthesis, extractions, queryMeta = {}) {
       }
     }
 
-    if (numericOk) {
+    const citedTextAll = citedIds.map(id => Object.values(extById.get(id) || {}).join(' ; ')).join(' || ');
+    const unsupportedTerms = unsupportedClaimTerms(sent, citedTextAll);
+    if (unsupportedTerms.length) {
+      claimMismatches.push({ sentence: sent, terms: unsupportedTerms, citedIds });
+    }
+    let plausibleOk = true;
+    if (hasNumbers) {
+      const risky = citedIds.flatMap(id => implausibleValues(Object.values(extById.get(id) || {}).join(' ; ')));
+      const mentioned = risky.filter(v => nums.includes(v) || nums.includes(String(parseFloat(v))));
+      if (mentioned.length && !CAUTION_RE.test(sent)) {
+        plausibleOk = false;
+        plausibilityOmissions.push({ sentence: sent, values: [...new Set(mentioned)], citedIds });
+      }
+    }
+
+    if (numericOk && !unsupportedTerms.length && plausibleOk) {
       groundedCount++;
     } else {
       ungroundedSentences.push(sent);
@@ -481,12 +564,15 @@ function verifySynthesisGrounding(synthesis, extractions, queryMeta = {}) {
   }
 
   return {
-    passed: invalidCitations.length === 0 && numericMismatches.length === 0 && ungroundedSentences.length === 0,
+    passed: invalidCitations.length === 0 && numericMismatches.length === 0 && ungroundedSentences.length === 0
+      && claimMismatches.length === 0 && plausibilityOmissions.length === 0,
     groundedCount,
     totalCount: sentences.length,
     invalidCitations,
     numericMismatches,
-    ungroundedSentences
+    ungroundedSentences,
+    claimMismatches,
+    plausibilityOmissions
   };
 }
 
@@ -594,6 +680,10 @@ async function generateHandler(req, res, deps = {}) {
         return;
       }
 
+      extractions.forEach(row => {
+        const flag = plausibilityFlagForRow(row);
+        if (flag) row.plausibility_flag = flag;
+      });
       let prompt = buildSynthesisPrompt(topic, articleType, extractions, guidelines, queryMeta);
       let raw = await llmCall(prompt.systemPrompt, prompt.userPrompt);
       let synthesis = extractJsonPayload(raw);
@@ -601,7 +691,8 @@ async function generateHandler(req, res, deps = {}) {
       let regenerated = false;
 
       let regenerationError = null;
-      const hasHardErrors = grounding.invalidCitations.length > 0 || grounding.numericMismatches.length > 0;
+      const hasHardErrors = grounding.invalidCitations.length > 0 || grounding.numericMismatches.length > 0
+        || grounding.claimMismatches.length > 0 || grounding.plausibilityOmissions.length > 0;
       if (!grounding.passed && hasHardErrors && remainingMs() < 22000) {
         regenerationError = 'Skipped repair pass: not enough time left in this request';
       } else if (!grounding.passed && hasHardErrors) {
@@ -611,6 +702,12 @@ async function generateHandler(req, res, deps = {}) {
         }
         if (grounding.numericMismatches.length) {
           feedbackParts.push('Unverified numeric claims not in cited extraction rows: ' + JSON.stringify(grounding.numericMismatches));
+        }
+        if (grounding.claimMismatches.length) {
+          feedbackParts.push('Design or evaluative wording not supported by the cited rows (remove or correct the word): ' + JSON.stringify(grounding.claimMismatches));
+        }
+        if (grounding.plausibilityOmissions.length) {
+          feedbackParts.push('Implausibly high metrics reported without caution (add an explicit caution about overfitting/leakage or lack of external validation): ' + JSON.stringify(grounding.plausibilityOmissions));
         }
         if (grounding.ungroundedSentences.length) {
           feedbackParts.push('Uncited or ungrounded sentences: ' + JSON.stringify(grounding.ungroundedSentences.slice(0, 5)));
@@ -622,7 +719,7 @@ async function generateHandler(req, res, deps = {}) {
           const grounding2 = verifySynthesisGrounding(synthesis2, extractions, queryMeta);
           regenerated = true;
           // Keep whichever draft has fewer verification failures.
-          const failCount = g => g.invalidCitations.length + g.numericMismatches.length + g.ungroundedSentences.length;
+          const failCount = g => g.invalidCitations.length + g.numericMismatches.length + g.ungroundedSentences.length + (g.claimMismatches || []).length + (g.plausibilityOmissions || []).length;
           if (failCount(grounding2) <= failCount(grounding)) {
             synthesis = synthesis2;
             grounding = grounding2;
@@ -635,7 +732,32 @@ async function generateHandler(req, res, deps = {}) {
 
       res.statusCode = 200;
       res.setHeader('Content-Type', 'application/json; charset=utf-8');
-      res.end(JSON.stringify({ synthesis, grounding, regenerated, regenerationError }));
+      // Length guard for commentaries: one expansion pass (no new facts) if the body is too short
+      // and there is time left. The expanded draft is kept only if it verifies no worse.
+      const bodyWords = x => ['intro', 'results', 'discussion', 'conclusion']
+        .map(k => String((x && x[k]) || '')).join(' ').split(/\s+/).filter(Boolean).length;
+      let expanded = false;
+      let expansionError = null;
+      const failCountOf = g => g.invalidCitations.length + g.numericMismatches.length + g.ungroundedSentences.length + (g.claimMismatches || []).length + (g.plausibilityOmissions || []).length;
+      if (articleType === 'commentary' && !regenerated && bodyWords(synthesis) < 900 && remainingMs() >= 25000) {
+        try {
+          const expandPrompt = buildSynthesisPrompt(topic, articleType, extractions, guidelines, queryMeta,
+            `The previous draft was only ${bodyWords(synthesis)} body words. Rewrite it to meet the LENGTH BUDGET by deepening interpretation and critical appraisal of the SAME evidence: add no new facts, numbers or citations beyond the extraction table, keep every existing citation valid, and keep the same argument.\nPrevious draft JSON:\n${JSON.stringify(synthesis)}`);
+          const rawX = await llmCall(expandPrompt.systemPrompt, expandPrompt.userPrompt);
+          const synthX = extractJsonPayload(rawX);
+          const groundX = verifySynthesisGrounding(synthX, extractions, queryMeta);
+          if (bodyWords(synthX) > bodyWords(synthesis) && failCountOf(groundX) <= failCountOf(grounding)) {
+            synthesis = synthX;
+            grounding = groundX;
+            expanded = true;
+          }
+        } catch (xErr) {
+          expansionError = xErr.message || 'Expansion failed';
+        }
+      }
+      const rowFlags = {};
+      extractions.forEach(row => { if (row.plausibility_flag) rowFlags[row.refId] = row.plausibility_flag; });
+      res.end(JSON.stringify({ synthesis, grounding, regenerated, regenerationError, expanded, expansionError, bodyWords: bodyWords(synthesis), rowFlags }));
       return;
     }
 
@@ -664,4 +786,6 @@ module.exports.getLLMConfig = getLLMConfig;
 module.exports.buildExtractionPrompt = buildExtractionPrompt;
 module.exports.buildSynthesisPrompt = buildSynthesisPrompt;
 module.exports.verifySynthesisGrounding = verifySynthesisGrounding;
+module.exports.plausibilityFlagForRow = plausibilityFlagForRow;
+module.exports.numberWordsToDigits = numberWordsToDigits;
 module.exports.callLLMProvider = callLLMProvider;

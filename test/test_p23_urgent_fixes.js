@@ -67,7 +67,7 @@ test('synthesize: uncited-only failures do not spend a second provider call', as
   let calls = 0;
   const callLLM = async () => { calls++; return JSON.stringify({ title: 'T', abstractObj: {}, intro: '', results: 'A retrospective cohort reported moderate discrimination.', discussion: '', conclusion: '' }); };
   const res = makeRes();
-  await generateHandler(req({ mode: 'synthesize', topic: 'AI in IVF', extractions }), res, { env, callLLM });
+  await generateHandler(req({ mode: 'synthesize', topic: 'AI in IVF', extractions }), res, { env, callLLM, requestBudgetMs: 20000 });
   assert.strictEqual(res.statusCode, 200);
   assert.strictEqual(calls, 1);
   assert.strictEqual(res.json.grounding.passed, false);
@@ -187,7 +187,7 @@ test('pool selection: decisive designs are kept and guidelines are capped before
 });
 
 test('verifier: space-grouped thousands match and uncited argument sentences are not flagged', () => {
-  const rows = [{ refId: 1, key_metric_with_ci: 'AUC 0.80 across 6,879 embryos' }];
+  const rows = [{ refId: 1, design: 'Systematic review and meta-analysis', key_metric_with_ci: 'AUC 0.80 across 6,879 embryos' }];
   const g = generateHandler.verifySynthesisGrounding({
     abstractObj: {}, discussion: '', conclusion: '',
     intro: 'We contend that the evidence base, dominated by retrospective studies, does not yet justify routine use.',
@@ -195,4 +195,42 @@ test('verifier: space-grouped thousands match and uncited argument sentences are
   }, rows);
   assert.strictEqual(g.numericMismatches.length, 0, JSON.stringify(g.numericMismatches));
   assert.deepStrictEqual(g.ungroundedSentences, ['Only one randomized trial found no benefit over morphology.']);
+});
+
+test('verifier: counts written as words are checked', () => {
+  const rows = [{ refId: 1, design: 'Systematic review', key_metric_with_ci: '20 articles included; median accuracy 75.5%' }];
+  const bad = generateHandler.verifySynthesisGrounding({ abstractObj: {}, intro: '', discussion: '', conclusion: '', results: 'A review of seven embryo-morphology studies found a median accuracy of 75.5% [1].' }, rows);
+  assert.strictEqual(bad.numericMismatches.length, 1);
+  const ok = generateHandler.verifySynthesisGrounding({ abstractObj: {}, intro: '', discussion: '', conclusion: '', results: 'A review of twenty studies found a median accuracy of 75.5% [1].' }, rows);
+  assert.strictEqual(ok.numericMismatches.length, 0);
+});
+
+test('verifier: unsupported design/evaluative wording is flagged, hedged wording is not', () => {
+  const rows = [{ refId: 1, design: 'Retrospective cohort', validation_type: 'Temporal validation', key_metric_with_ci: 'AUC 0.84' }];
+  const g = generateHandler.verifySynthesisGrounding({ abstractObj: {}, intro: '', discussion: '', conclusion: '',
+    results: 'Prospective validation in a temporal cohort confirmed accurate discrimination [1]. These models should be prospectively and externally validated before use [1].' }, rows);
+  assert.strictEqual(g.claimMismatches.length, 1);
+  assert.deepStrictEqual(g.claimMismatches[0].terms.sort(), ['accurate', 'prospective']);
+});
+
+test('verifier: implausibly high metrics require an explicit caution', () => {
+  const rows = [{ refId: 1, design: 'Retrospective cohort', key_metric_with_ci: 'XGBoost validated AUC of 0.999 (95% CI 0.999-1.000)' }];
+  const bad = generateHandler.verifySynthesisGrounding({ abstractObj: {}, intro: '', discussion: '', conclusion: '', results: 'An XGBoost model reached an AUC of 0.999 for pregnancy prediction [1].' }, rows);
+  assert.strictEqual(bad.plausibilityOmissions.length, 1);
+  const ok = generateHandler.verifySynthesisGrounding({ abstractObj: {}, intro: '', discussion: '', conclusion: '', results: 'An XGBoost model reported an AUC of 0.999, a value that suggests overfitting or data leakage [1].' }, rows);
+  assert.strictEqual(ok.plausibilityOmissions.length, 0);
+  const rct = [{ refId: 1, design: 'Randomized controlled trial', key_metric_with_ci: 'accuracy 0.97' }];
+  assert.strictEqual(generateHandler.plausibilityFlagForRow(rct[0]), '');
+});
+
+test('synthesize: short commentary gets one expansion pass that is kept only if it verifies', async () => {
+  const short = { title: 'T', abstractObj: {}, intro: 'Short intro.', results: 'The best model reached an ROC-AUC of 0.712 in 145 couples [1].', discussion: '', conclusion: 'Not ready.' };
+  const long = { ...short, discussion: Array.from({ length: 60 }, () => 'This argument interprets the same evidence in more depth without new facts.').join(' ') };
+  let calls = 0;
+  const callLLM = async () => { calls++; return JSON.stringify(calls === 1 ? short : long); };
+  const res = makeRes();
+  await generateHandler(req({ mode: 'synthesize', topic: 'AI in IVF', articleType: 'commentary', extractions }), res, { env, callLLM });
+  assert.strictEqual(calls, 2);
+  assert.strictEqual(res.json.expanded, true);
+  assert.ok(res.json.bodyWords > 500);
 });
