@@ -51,7 +51,23 @@ async function runTests() {
   assert.strictEqual(security.isAllowedOrigin('https://scidraft-ai-git-audit-fixes.vercel.app'), true);
   assert.strictEqual(security.isAllowedOrigin('https://other-project.vercel.app'), false);
   assert.strictEqual(security.isAllowedOrigin(''), false);
-  console.log('  ✔ All 4 API routes reject missing Origin & arbitrary *.vercel.app with 403');
+
+  // Same-origin browser GET requests omit Origin and send Referer + Sec-Fetch-Site
+  const resSameOrigGet = makeRes();
+  const allowedSameOrig = security.requireAllowedOrigin({
+    method: 'GET',
+    headers: { referer: 'https://scidraftai.vercel.app/', 'sec-fetch-site': 'same-origin' }
+  }, resSameOrigGet);
+  assert.strictEqual(allowedSameOrig, true, 'Same-origin GET with allowed Referer must be allowed');
+
+  const resCrossSiteRef = makeRes();
+  const blockedCrossSite = security.requireAllowedOrigin({
+    method: 'GET',
+    headers: { referer: 'https://scidraftai.vercel.app/', 'sec-fetch-site': 'cross-site' }
+  }, resCrossSiteRef);
+  assert.strictEqual(blockedCrossSite, false, 'cross-site Sec-Fetch-Site must be blocked');
+  assert.strictEqual(resCrossSiteRef.statusCode, 403);
+  console.log('  ✔ All 4 API routes reject missing Origin & arbitrary *.vercel.app with 403, while allowing same-origin Referer GET');
 
   // ── Phase 2: Remove key query param & client x-api-key passthrough in api/s2.js ──
   console.log('\n[Phase 2] api/s2.js removes ?key= and x-api-key passthrough');

@@ -43,17 +43,34 @@ function isAllowedOrigin(origin) {
   }
 }
 
-function requireAllowedOrigin(req, res, methods = 'GET, OPTIONS') {
+function getEffectiveOrigin(req) {
   const origin = req.headers?.origin || '';
-  if (!origin || !isAllowedOrigin(origin)) {
+  if (origin) return origin;
+  const referer = req.headers?.referer || '';
+  if (!referer || typeof referer !== 'string') return '';
+  const secFetchSite = String(req.headers?.['sec-fetch-site'] || '').toLowerCase();
+  if (secFetchSite && secFetchSite !== 'same-origin' && secFetchSite !== 'same-site') {
+    return '';
+  }
+  try {
+    return new URL(referer).origin;
+  } catch (_) {
+    return '';
+  }
+}
+
+function requireAllowedOrigin(req, res, methods = 'GET, OPTIONS') {
+  const rawOrigin = req.headers?.origin || '';
+  const effectiveOrigin = getEffectiveOrigin(req);
+  if (!effectiveOrigin || !isAllowedOrigin(effectiveOrigin)) {
     res.statusCode = 403;
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
     res.end(JSON.stringify({
-      error: origin ? 'Forbidden: Origin not allowed' : 'Forbidden: Origin header required'
+      error: rawOrigin ? 'Forbidden: Origin not allowed' : 'Forbidden: Origin header required'
     }));
     return false;
   }
-  res.setHeader('Access-Control-Allow-Origin', origin);
+  res.setHeader('Access-Control-Allow-Origin', effectiveOrigin);
   res.setHeader('Vary', 'Origin');
   res.setHeader('Access-Control-Allow-Methods', methods);
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
