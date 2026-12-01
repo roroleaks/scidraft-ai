@@ -135,7 +135,7 @@ function buildExtractionPrompt(papers) {
     journal: p.journalAbbrev || p.journal || '',
     pubTypes: Array.isArray(p.pubTypes) ? p.pubTypes : (p.pubType ? [p.pubType] : []),
     title: p.title || '',
-    abstract: String(p.abstract || '').slice(0, 2600)
+    abstract: String(p.abstract || '').slice(0, 1400)
   }));
 
   const userPrompt = `Extract structured evidence JSON for these ${compactPapers.length} papers:\n${JSON.stringify(compactPapers, null, 2)}`;
