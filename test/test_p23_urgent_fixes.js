@@ -243,3 +243,9 @@ test('verifier: SciDraft plausibility cautions must not be attributed to the stu
   assert.strictEqual(ok.claimMismatches.length, 0);
   assert.strictEqual(ok.plausibilityOmissions.length, 0);
 });
+
+test('verifier: "non-randomised" is not read as a claim of randomization', () => {
+  const rows = [{ refId: 1, design: 'Observational study', key_metric_with_ci: 'clinical pregnancy increased from 0.452 to 0.512 (p < 0.001)' }];
+  const g = generateHandler.verifySynthesisGrounding({ abstractObj: {}, intro: '', discussion: '', conclusion: '', results: 'An observational study reported that pregnancy rose from 0.452 to 0.512 (p < 0.001), despite its non‑randomised design [1].' }, rows);
+  assert.strictEqual(g.claimMismatches.length, 0, JSON.stringify(g.claimMismatches));
+});

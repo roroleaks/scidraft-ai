@@ -373,10 +373,10 @@ function sentenceNumberLabels(sentence) {
 
 // Design and evaluative claims that must be supported by the cited rows' own wording.
 const CLAIM_TERMS = [
-  ['prospective', /\bprospective(?:ly)?\b/i, /\bprospective/i],
-  ['randomized', /\brandomi[sz]ed\b|\bRCTs?\b/, /randomi[sz]|\bRCT\b/i],
+  ['prospective', /(?<!non[-‑‐\s])\bprospective(?:ly)?\b/i, /\bprospective/i],
+  ['randomized', /(?<!non[-‑‐\s])\brandomi[sz]ed\b|\bRCTs?\b/i, /(?<!non[-‑‐\s])randomi[sz]|\bRCT\b/i],
   ['externally validated', /\bexternal(?:ly)?[\s-]+validat\w*|\bexternal validation\b/i, /\bexternal/i],
-  ['multicentre', /\bmulti-?cent(?:er|re|ric)\b/i, /multi-?cent|multi-?site|\bcent(?:er|re)s\b|\bclinics\b/i],
+  ['multicentre', /(?<!non[-‑‐\s])\bmulti-?cent(?:er|re|ric)\b/i, /multi-?cent|multi-?site|\bcent(?:er|re)s\b|\bclinics\b/i],
   ['meta-analysis', /\bmeta-analys[ie]s\b/i, /meta-analy/i],
   ['accurate', /\baccurate(?:ly)?\b/i, /\baccura/i],
   ['successful', /\bsuccessful(?:ly)?\b/i, /success/i],
