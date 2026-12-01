@@ -1,0 +1,95 @@
+{
+  "status": "ok",
+  "message-type": "work-list",
+  "message": {
+    "total-results": 7,
+    "items": [
+      {
+        "DOI": "10.1093/humrep/deae001",
+        "type": "journal-article",
+        "title": ["Deep learning embryo grading for predicting live birth in IVF"],
+        "author": [
+          { "family": "Patel", "given": "R" },
+          { "family": "Kim", "given": "S" }
+        ],
+        "published-print": { "date-parts": [[2025]] },
+        "container-title": ["Human Reproduction"],
+        "short-container-title": ["Hum Reprod"],
+        "volume": "39",
+        "issue": "4",
+        "page": "812-821",
+        "is-referenced-by-count": 14,
+        "URL": "https://doi.org/10.1093/humrep/deae001"
+      },
+      {
+        "DOI": "10.1016/j.fertnstert.2025.002",
+        "type": "journal-article",
+        "title": ["Automated blastocyst morphology scoring in assisted reproduction"],
+        "author": [{ "family": "Muller", "given": "H" }],
+        "published-online": { "date-parts": [[2025]] },
+        "container-title": ["Fertility and Sterility"],
+        "short-container-title": ["Fertil Steril"],
+        "volume": "123",
+        "issue": "2",
+        "page": "301-310",
+        "relation": {
+          "is-corrected-by": [
+            { "id-type": "doi", "id": "10.1016/j.fertnstert.2025.err" }
+          ]
+        },
+        "is-referenced-by-count": 6
+      },
+      {
+        "DOI": "10.1007/s10815-025-retract",
+        "type": "journal-article",
+        "title": ["Retracted AI prediction model for ovarian stimulation outcomes"],
+        "author": [{ "family": "Doe", "given": "J" }],
+        "published-print": { "date-parts": [[2024]] },
+        "container-title": ["Journal of Assisted Reproduction and Genetics"],
+        "volume": "41",
+        "issue": "1",
+        "page": "11-19",
+        "update-to": [
+          {
+            "type": "retraction",
+            "label": "Retraction",
+            "DOI": "10.1007/s10815-025-ret-notice"
+          }
+        ],
+        "is-referenced-by-count": 2
+      },
+      {
+        "DOI": "10.1007/chapter.exclude",
+        "type": "book-chapter",
+        "title": ["Chapter 4: Artificial Intelligence in Medicine"],
+        "author": [{ "family": "Book", "given": "A" }],
+        "published-print": { "date-parts": [[2024]] },
+        "container-title": ["Springer Medical Handbook"]
+      },
+      {
+        "DOI": "10.5281/zenodo.dataset.exclude",
+        "type": "dataset",
+        "title": ["Raw Embryo Video Dataset for IVF Models"],
+        "author": [{ "family": "Repo", "given": "D" }],
+        "published-online": { "date-parts": [[2025]] },
+        "container-title": ["Zenodo"]
+      },
+      {
+        "DOI": "10.1371/journal.pone.comp.exclude",
+        "type": "component",
+        "title": ["Supporting Figure S1"],
+        "author": [{ "family": "Fig", "given": "C" }],
+        "published-online": { "date-parts": [[2025]] }
+      },
+      {
+        "DOI": "10.1145/ivf.2025.proc",
+        "type": "proceedings-article",
+        "title": ["Transformer vision models for blastocyst grading: MICCAI workshop"],
+        "author": [{ "family": "Lin", "given": "Y" }],
+        "published-print": { "date-parts": [[2025]] },
+        "container-title": ["Proceedings of MICCAI Medical AI Workshop"],
+        "page": "44-52"
+      }
+    ]
+  }
+}

@@ -35,9 +35,49 @@ function handler(req, res) {
     const s2Handler = require('./api/s2.js');
     return s2Handler(req, res);
   }
+  if (reqPath === '/api/ncbi') {
+    const ncbiHandler = require('./api/ncbi.js');
+    return ncbiHandler(req, res);
+  }
+  if (reqPath === '/api/pubmed') {
+    const pubmedHandler = require('./api/pubmed.js');
+    return pubmedHandler(req, res);
+  }
+  if (reqPath === '/api/config') {
+    const configHandler = require('./api/config.js');
+    return configHandler(req, res);
+  }
+  if (reqPath === '/api/scholar') {
+    const scholarHandler = require('./api/scholar.js');
+    return scholarHandler(req, res);
+  }
+  if (reqPath === '/api/generate') {
+    const generateHandler = require('./api/generate.js');
+    return generateHandler(req, res);
+  }
   if (reqPath === '/' || reqPath === '') reqPath = '/index.html';
-  
-  const filePath = path.join(__dirname, decodeURIComponent(reqPath));
+
+  let decodedPath;
+  try {
+    decodedPath = decodeURIComponent(reqPath);
+  } catch (_) {
+    res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('400 Bad Request');
+    return;
+  }
+
+  const rootDir = path.resolve(__dirname);
+  const relPath = decodedPath.replace(/^\/+/, '');
+  const filePath = path.resolve(rootDir, relPath);
+  if (filePath !== rootDir && !filePath.startsWith(rootDir + path.sep)) {
+    res.writeHead(403, {
+      'Content-Type': 'text/plain; charset=utf-8',
+      'Cache-Control': 'no-cache, no-store'
+    });
+    res.end('403 Forbidden');
+    return;
+  }
+
   const ext = path.extname(filePath).toLowerCase();
   const contentType = MIME_TYPES[ext] || 'application/octet-stream';
 

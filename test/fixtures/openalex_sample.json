@@ -1,0 +1,92 @@
+{
+  "meta": {
+    "count": 2,
+    "per_page": 25
+  },
+  "results": [
+    {
+      "id": "https://openalex.org/W9001001",
+      "doi": "https://doi.org/10.1093/humrep/deae001",
+      "title": "Deep learning embryo grading for predicting live birth in IVF",
+      "display_name": "Deep learning embryo grading for predicting live birth in IVF",
+      "publication_year": 2025,
+      "type": "article",
+      "authorships": [
+        { "author": { "display_name": "R Patel" } },
+        { "author": { "display_name": "S Kim" } }
+      ],
+      "primary_location": {
+        "source": { "display_name": "Human Reproduction" }
+      },
+      "biblio": {},
+      "ids": {
+        "openalex": "https://openalex.org/W9001001",
+        "doi": "https://doi.org/10.1093/humrep/deae001"
+      },
+      "open_access": {
+        "is_oa": true,
+        "oa_url": "https://europepmc.org/articles/PMC9999001?pdf=render"
+      },
+      "cited_by_count": 18,
+      "abstract_inverted_index": {
+        "Background:": [0],
+        "Deep": [1],
+        "learning": [2],
+        "accurately": [3],
+        "predicts": [4],
+        "live": [5],
+        "birth": [6],
+        "in": [7],
+        "IVF": [8],
+        "cycles": [9],
+        "with": [10],
+        "AUC": [11],
+        "0.84": [12],
+        "across": [13],
+        "multi-center": [14],
+        "cohorts.": [15]
+      }
+    },
+    {
+      "id": "https://openalex.org/W9001002",
+      "doi": "https://doi.org/10.1038/s41591-025-oa2",
+      "title": "Prospective clinical evaluation of machine learning for IVF embryo selection",
+      "display_name": "Prospective clinical evaluation of machine learning for IVF embryo selection",
+      "publication_year": 2025,
+      "type": "article",
+      "authorships": [
+        { "author": { "display_name": "A Rossi" } }
+      ],
+      "primary_location": {
+        "source": { "display_name": "Nature Medicine" }
+      },
+      "biblio": {
+        "volume": "31",
+        "issue": "5",
+        "first_page": "1400",
+        "last_page": "1410"
+      },
+      "ids": {
+        "openalex": "https://openalex.org/W9001002",
+        "doi": "https://doi.org/10.1038/s41591-025-oa2"
+      },
+      "open_access": {
+        "is_oa": false
+      },
+      "cited_by_count": 22,
+      "abstract_inverted_index": {
+        "Machine": [0],
+        "learning": [1],
+        "improved": [2],
+        "embryo": [3],
+        "selection": [4],
+        "consistency": [5],
+        "among": [6],
+        "embryologists": [7],
+        "in": [8],
+        "prospective": [9],
+        "validation.": [10]
+      }
+    }
+  ]
+}

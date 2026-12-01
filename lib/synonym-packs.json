@@ -1,0 +1,214 @@
+{
+  "version": "1.0.0",
+  "scaffoldingPhrases": [
+    "are current",
+    "is current",
+    "ready for",
+    "ready to",
+    "prepared for",
+    "suitable for",
+    "capable of",
+    "the role of",
+    "role of",
+    "roles of",
+    "the impact of",
+    "impact of",
+    "effect of",
+    "effects of",
+    "efficacy of",
+    "effectiveness of",
+    "utility of",
+    "value of",
+    "application of",
+    "applications of",
+    "clinical use of",
+    "use of",
+    "comparison of",
+    "compared with",
+    "compared to",
+    "what is",
+    "how do",
+    "how does",
+    "can current"
+  ],
+  "stopWords": [
+    "a", "about", "above", "able", "after", "again", "against", "all", "also", "am", "an", "and", "any", "are", "aren", "arent",
+    "as", "at", "be", "because", "been", "before", "being", "below", "between", "both", "but", "by", "can", "capable", "could",
+    "current", "currently", "did", "do", "does", "doing", "down", "during", "each", "few", "for", "from", "further", "had", "has",
+    "have", "having", "he", "her", "here", "hers", "him", "his", "how", "i", "if", "in", "into", "is", "isn", "isnt", "it",
+    "its", "itself", "latest", "me", "model", "models", "modern", "more", "most", "my", "myself", "new", "no", "nor", "not",
+    "novel", "of", "off", "on", "once", "only", "or", "other", "ought", "our", "ours", "out", "outcome", "outcomes", "over",
+    "own", "present", "presently", "ready", "recent", "result", "results", "role", "roles", "same", "she", "should", "so",
+    "some", "such", "suitable", "system", "systems", "than", "that", "the", "their", "theirs", "them", "themselves", "then",
+    "there", "these", "they", "this", "those", "through", "to", "too", "tool", "tools", "under", "until", "up", "using", "very",
+    "was", "wasn", "wasnt", "we", "were", "weren", "what", "when", "where", "which", "while", "who", "whom", "why", "will",
+    "with", "won", "wont", "would", "you", "your", "study", "studies", "investigation", "approach", "approaches", "effect",
+    "effects", "based", "toward", "towards", "among", "article", "paper", "analysis", "analyses", "impact", "efficacy",
+    "method", "methods", "technique", "techniques", "strategy", "strategies", "review", "evidence", "data", "clinical"
+  ],
+  "packs": [
+    {
+      "id": "ai_ml",
+      "label": "Artificial Intelligence & Machine Learning",
+      "triggers": [
+        "ai", "artificial intelligence", "machine learning", "ml", "deep learning", "dl",
+        "neural network", "neural networks", "convolutional neural network", "transformer",
+        "large language model", "llm", "random forest", "support vector machine"
+      ],
+      "terms": [
+        "artificial intelligence", "machine learning", "deep learning", "neural network",
+        "large language model", "large language models", "llm", "llms", "chatgpt", "gpt-4",
+        "generative ai", "convolutional neural network", "random forest", "support vector machine"
+      ],
+      "mesh": [
+        "Artificial Intelligence", "Machine Learning", "Deep Learning"
+      ]
+    },
+    {
+      "id": "reproductive_medicine",
+      "label": "Reproductive Medicine & Assisted Reproduction",
+      "triggers": [
+        "ivf", "icsi", "art", "assisted reproduction", "assisted reproductive technology",
+        "in vitro fertilization", "in vitro fertilisation", "embryo selection", "blastocyst",
+        "time-lapse", "ovarian stimulation", "live birth", "clinical pregnancy", "infertility",
+        "subfertility", "embryo", "oocyte", "implantation"
+      ],
+      "terms": [
+        "IVF", "ICSI", "assisted reproductive technology", "assisted reproduction",
+        "in vitro fertilization", "in vitro fertilisation", "ART", "embryo selection", "blastocyst",
+        "time-lapse", "ovarian stimulation", "live birth", "clinical pregnancy", "infertility",
+        "embryo", "embryos", "embryology", "oocyte", "oocytes", "subfertility", "implantation"
+      ],
+      "mesh": [
+        "Reproductive Techniques, Assisted", "Fertilization in Vitro"
+      ]
+    },
+    {
+      "id": "prediction",
+      "label": "Prediction & Prognostic Modeling",
+      "triggers": [
+        "predict", "predicts", "predicted", "predicting", "prediction", "predictions",
+        "predictive", "prognosis", "prognostic", "forecast", "forecasting",
+        "risk prediction", "outcome prediction"
+      ],
+      "terms": [
+        "predict*", "prediction", "predictions", "predictive", "prognosis", "prognostic", "forecast*"
+      ],
+      "mesh": [
+        "Prognosis"
+      ]
+    },
+    {
+      "id": "oncology",
+      "label": "Oncology & Cancer",
+      "triggers": ["cancer", "carcinoma", "neoplasm", "neoplasms", "neoplastic", "tumor", "tumors", "tumour", "tumours", "malignancy", "malignancies", "malignant", "oncology", "oncological"],
+      "terms": ["cancer", "carcinoma", "neoplasm", "tumor", "oncology"],
+      "mesh": ["Neoplasms"]
+    },
+    {
+      "id": "crispr",
+      "label": "CRISPR & Gene Editing",
+      "triggers": ["crispr", "cas9", "cas12", "crispr-cas", "gene editing", "genome editing", "base editing", "prime editing"],
+      "terms": ["CRISPR", "Cas9", "gene editing", "genome editing"],
+      "mesh": ["CRISPR-Cas Systems", "Gene Editing"]
+    },
+    {
+      "id": "mrna_vaccine",
+      "label": "mRNA & Vaccines",
+      "triggers": ["mrna", "messenger rna", "vaccine", "vaccines", "vaccination", "immunization", "immunogenicity", "lipid nanoparticle", "lnp", "booster"],
+      "terms": ["mRNA", "vaccine", "vaccination", "immunogenicity", "immunization"],
+      "mesh": ["mRNA Vaccines", "Vaccines"]
+    },
+    {
+      "id": "neurodegeneration",
+      "label": "Neurodegeneration & Alzheimer's",
+      "triggers": ["alzheimer", "alzheimers", "tau", "amyloid", "dementia", "neurodegeneration", "neurodegenerative", "parkinson", "alpha-synuclein"],
+      "terms": ["Alzheimer", "amyloid", "tau", "dementia", "neurodegeneration", "Parkinson"],
+      "mesh": ["Alzheimer Disease", "Neurodegenerative Diseases"]
+    },
+    {
+      "id": "amr",
+      "label": "Antimicrobial Resistance & Pathogens",
+      "triggers": ["antibiotic", "antimicrobial", "resistance", "resistant", "multidrug-resistant", "mdr", "eskape", "amr", "pathogen", "pathogens"],
+      "terms": ["antibiotic resistance", "antimicrobial resistance", "multidrug-resistant", "ESKAPE", "pathogen"],
+      "mesh": ["Drug Resistance, Microbial"]
+    },
+    {
+      "id": "diabetes",
+      "label": "Diabetes & Glycemic Control",
+      "triggers": ["diabetes", "diabetic", "glycemic", "glycaemic", "hyperglycemia", "insulin", "t2d", "t1d", "hba1c", "gestational diabetes"],
+      "terms": ["diabetes", "glycemic", "insulin", "hyperglycemia"],
+      "mesh": ["Diabetes Mellitus"]
+    },
+    {
+      "id": "cardiovascular",
+      "label": "Cardiovascular & Stroke",
+      "triggers": ["cardiovascular", "cardiac", "heart disease", "heart failure", "myocardial", "myocarditis", "atherosclerosis", "coronary", "hypertension", "stroke", "cerebrovascular"],
+      "terms": ["cardiovascular", "cardiac", "myocardial", "hypertension", "stroke"],
+      "mesh": ["Cardiovascular Diseases"]
+    },
+    {
+      "id": "microbiome",
+      "label": "Microbiome & Gut",
+      "triggers": ["microbiome", "microbiota", "gut flora", "intestinal flora", "dysbiosis", "gut-brain"],
+      "terms": ["microbiome", "microbiota", "gut microbiota", "dysbiosis"],
+      "mesh": ["Microbiota", "Gastrointestinal Microbiome"]
+    },
+    {
+      "id": "mental_health",
+      "label": "Psychiatry & Depression",
+      "triggers": ["depression", "depressive", "mdd", "major depressive disorder", "antidepressant", "psychiatric", "neuropsychiatric"],
+      "terms": ["depression", "major depressive disorder", "depressive", "antidepressant"],
+      "mesh": ["Depressive Disorder, Major"]
+    },
+    {
+      "id": "immunotherapy",
+      "label": "Immunotherapy & Checkpoint Inhibitors",
+      "triggers": ["immunotherapy", "immune checkpoint", "checkpoint inhibitor", "pd-1", "pd-l1", "car-t", "chimeric antigen receptor"],
+      "terms": ["immunotherapy", "immune checkpoint", "PD-1", "PD-L1", "CAR-T"],
+      "mesh": ["Immunotherapy"]
+    },
+    {
+      "id": "pregnancy_obstetrics",
+      "label": "Pregnancy & Obstetrics",
+      "triggers": ["pregnancy", "gestation", "gestational", "prenatal", "antenatal", "maternal", "obstetric", "perinatal", "preeclampsia", "preterm birth"],
+      "terms": ["pregnancy", "gestational", "prenatal", "maternal", "obstetric"],
+      "mesh": ["Pregnancy"]
+    },
+    {
+      "id": "covid",
+      "label": "COVID-19 & SARS-CoV-2",
+      "triggers": ["covid", "covid-19", "sars-cov-2", "coronavirus", "long covid"],
+      "terms": ["COVID-19", "SARS-CoV-2", "coronavirus"],
+      "mesh": ["COVID-19", "SARS-CoV-2"]
+    },
+    {
+      "id": "renal_hepatic",
+      "label": "Renal & Hepatic Disease",
+      "triggers": ["kidney", "renal", "nephrology", "chronic kidney disease", "ckd", "dialysis", "liver", "hepatic", "hepatitis", "cirrhosis", "nafld", "mash"],
+      "terms": ["kidney", "renal", "chronic kidney disease", "hepatic", "liver"],
+      "mesh": ["Kidney Diseases", "Liver Diseases"]
+    },
+    {
+      "id": "genomics",
+      "label": "Genomics & Sequencing",
+      "triggers": ["genomics", "genetic", "genomic", "genome", "variant", "mutation", "transcriptomics", "sequencing"],
+      "terms": ["genomics", "genomic", "genome", "sequencing", "transcriptomics"],
+      "mesh": ["Genomics"]
+    },
+    {
+      "id": "drug_discovery",
+      "label": "Drug Discovery & Molecular Targets",
+      "triggers": ["drug discovery", "virtual screening", "molecular docking", "lead compound", "pharmacophore", "drug design"],
+      "terms": ["drug discovery", "virtual screening", "molecular docking", "drug design"],
+      "mesh": ["Drug Discovery"]
+    },
+    {
+      "id": "inflammation",
+      "label": "Inflammation & Cytokines",
+      "triggers": ["inflammation", "inflammatory", "proinflammatory", "cytokine", "interleukin", "nf-kb"],
+      "terms": ["inflammation", "inflammatory", "cytokine", "interleukin"],
+      "mesh": ["Inflammation"]
+    }
+  ]
+}

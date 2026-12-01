@@ -1,0 +1,65 @@
+{
+  "search_information": {
+    "query_displayed": "artificial intelligence predicting IVF",
+    "total_results": 342
+  },
+  "organic_results": [
+    {
+      "position": 0,
+      "title": "Artificial intelligence for embryo selection in IVF: a systematic review and meta-analysis",
+      "result_id": "sch_res_1",
+      "link": "https://academic.oup.com/humrep/article/40/2/210/7891011",
+      "publication_info": {
+        "summary": "L Zhang, K Tan - Human Reproduction, 2025 - academic.oup.com",
+        "authors": [
+          { "name": "L Zhang" },
+          { "name": "K Tan" }
+        ]
+      },
+      "snippet": "A systematic review evaluating deep learning models for blastocyst grading and clinical pregnancy prediction.",
+      "inline_links": {
+        "cited_by": {
+          "total": 42,
+          "link": "https://scholar.google.com/scholar?cites=11111"
+        }
+      },
+      "resources": [
+        {
+          "title": "academic.oup.com",
+          "file_format": "PDF",
+          "link": "https://academic.oup.com/humrep/article-pdf/40/2/210/7891011.pdf"
+        }
+      ]
+    },
+    {
+      "position": 1,
+      "title": "Explainable machine learning predicting live birth after embryo transfer",
+      "result_id": "sch_res_2",
+      "link": "https://www.rbmojournal.com/article/S1472-6483(25)00012-X/fulltext",
+      "publication_info": {
+        "summary": "M Rossi, D Conti - Reproductive BioMedicine Online, 2025 - Elsevier"
+      },
+      "snippet": "Gradient boosting models trained on 4,200 IVF cycles improved live birth calibration.",
+      "inline_links": {
+        "cited_by": {
+          "total": 19
+        }
+      }
+    },
+    {
+      "position": 2,
+      "title": "Master thesis: Exploratory neural classifiers on local embryology clinic logs",
+      "result_id": "sch_res_3",
+      "link": "https://thesis-repository.university.edu/handle/12345/grey-ivf-2025",
+      "publication_info": {
+        "summary": "U Student - University Thesis Repository, 2025 - repository.university.edu"
+      },
+      "snippet": "Unpublished master thesis discussing preliminary neural network prototypes without peer review.",
+      "inline_links": {
+        "cited_by": {
+          "total": 0
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,538 @@
+{
+  "version": "6.9",
+  "hitCount": 2,
+  "request": {
+    "queryString": "EXT_ID:41513919 OR PMCID:PMC13298153",
+    "resultType": "core",
+    "cursorMark": "*",
+    "pageSize": 5,
+    "sort": "",
+    "synonym": false
+  },
+  "resultList": {
+    "result": [
+      {
+        "id": "PMC13298153",
+        "source": "PMC",
+        "pmcid": "PMC13298153",
+        "fullTextIdList": {
+          "fullTextId": [
+            "PMC13298153"
+          ]
+        },
+        "title": "Emerging Pathways to Non-Invasive Diagnosis in Endometriosis: Integrating Machine Learning, Deep Learning and Multi-Omics Biomarkers",
+        "authorString": "Markov D, Gurung J, Khalid U, Bechev K, Aleksiev V, Markov G, Poryazova E.",
+        "authorList": {
+          "author": [
+            {
+              "fullName": "Markov D",
+              "lastName": "Markov",
+              "firstName": "Daniel",
+              "initials": "D",
+              "authorAffiliationDetailsList": {
+                "authorAffiliation": [
+                  {
+                    "affiliation": "Department of General and Clinical Pathology, Medical University of Plovdiv, 4002 Plovdiv, Bulgaria; (D.M.); (E.P.)"
+                  }
+                ]
+              }
+            },
+            {
+              "fullName": "Gurung J",
+              "lastName": "Gurung",
+              "firstName": "Jasmin",
+              "initials": "J",
+              "authorAffiliationDetailsList": {
+                "authorAffiliation": [
+                  {
+                    "affiliation": "Faculty of Medicine, Medical University of Plovdiv, 4002 Plovdiv, Bulgaria; (J.G.); (U.K.); (G.M.)"
+                  }
+                ]
+              }
+            },
+            {
+              "fullName": "Khalid U",
+              "lastName": "Khalid",
+              "firstName": "Usman",
+              "initials": "U",
+              "authorAffiliationDetailsList": {
+                "authorAffiliation": [
+                  {
+                    "affiliation": "Faculty of Medicine, Medical University of Plovdiv, 4002 Plovdiv, Bulgaria; (J.G.); (U.K.); (G.M.)"
+                  }
+                ]
+              }
+            },
+            {
+              "fullName": "Bechev K",
+              "lastName": "Bechev",
+              "firstName": "Kristian",
+              "initials": "K",
+              "authorAffiliationDetailsList": {
+                "authorAffiliation": [
+                  {
+                    "affiliation": "Department of General and Clinical Pathology, Medical University of Plovdiv, 4002 Plovdiv, Bulgaria; (D.M.); (E.P.)"
+                  }
+                ]
+              }
+            },
+            {
+              "fullName": "Aleksiev V",
+              "lastName": "Aleksiev",
+              "firstName": "Vladimir",
+              "initials": "V",
+              "authorAffiliationDetailsList": {
+                "authorAffiliation": [
+                  {
+                    "affiliation": "Department of Thoracic Surgery, UMHAT “Kaspela”, 4002 Plovdiv, Bulgaria;"
+                  }
+                ]
+              }
+            },
+            {
+              "fullName": "Markov G",
+              "lastName": "Markov",
+              "firstName": "Galabin",
+              "initials": "G",
+              "authorAffiliationDetailsList": {
+                "authorAffiliation": [
+                  {
+                    "affiliation": "Faculty of Medicine, Medical University of Plovdiv, 4002 Plovdiv, Bulgaria; (J.G.); (U.K.); (G.M.)"
+                  }
+                ]
+              }
+            },
+            {
+              "fullName": "Poryazova E",
+              "lastName": "Poryazova",
+              "firstName": "Elena",
+              "initials": "E",
+              "authorAffiliationDetailsList": {
+                "authorAffiliation": [
+                  {
+                    "affiliation": "Department of General and Clinical Pathology, Medical University of Plovdiv, 4002 Plovdiv, Bulgaria; (D.M.); (E.P.)"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "dataLinksTagsList": {
+          "dataLinkstag": [
+            "supporting_data"
+          ]
+        },
+        "journalInfo": {
+          "issue": "12",
+          "volume": "16",
+          "journalIssueId": 4220334,
+          "dateOfPublication": "2026 Jun",
+          "monthOfPublication": 6,
+          "yearOfPublication": 2026,
+          "journal": {
+            "medlineAbbreviation": "Diagnostics (Basel)",
+            "title": "Diagnostics (Basel, Switzerland)",
+            "essn": "2075-4418",
+            "issn": "2075-4418",
+            "nlmid": "101658402",
+            "isoabbreviation": "Diagnostics (Basel)"
+          },
+          "printPublicationDate": "2026-06-01"
+        },
+        "pubYear": "2026",
+        "language": "eng",
+        "pubModel": "Undetermined",
+        "pubTypeList": {
+          "pubType": [
+            "review-article",
+            "Review",
+            "Journal Article"
+          ]
+        },
+        "keywordList": {
+          "keyword": [
+            "Artificial intelligence",
+            "Endometriosis",
+            "Non-invasive Diagnosis",
+            "Machine Learning",
+            "Deep Learning Imaging",
+            "Multi-omics Biomarkers"
+          ]
+        },
+        "fullTextUrlList": {
+          "fullTextUrl": [
+            {
+              "availability": "Free",
+              "availabilityCode": "F",
+              "documentStyle": "html",
+              "site": "PubMedCentral",
+              "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC13298153/?tool=EBI"
+            },
+            {
+              "availability": "Free",
+              "availabilityCode": "F",
+              "documentStyle": "pdf",
+              "site": "PubMedCentral",
+              "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC13298153/pdf/?tool=EBI"
+            },
+            {
+              "availability": "Free",
+              "availabilityCode": "F",
+              "documentStyle": "html",
+              "site": "Europe_PMC",
+              "url": "https://europepmc.org/articles/PMC13298153"
+            },
+            {
+              "availability": "Free",
+              "availabilityCode": "F",
+              "documentStyle": "pdf",
+              "site": "Europe_PMC",
+              "url": "https://europepmc.org/articles/PMC13298153?pdf=render"
+            }
+          ]
+        },
+        "isOpenAccess": "Y",
+        "inEPMC": "Y",
+        "inPMC": "Y",
+        "citedByCount": 0,
+        "hasReferences": "N",
+        "hasTextMinedTerms": "Y",
+        "hasDbCrossReferences": "N",
+        "hasPDF": "Y",
+        "hasBook": "N",
+        "hasSuppl": "Y",
+        "hasLabsLinks": "N",
+        "hasData": "Y",
+        "license": "cc by",
+        "authMan": "N",
+        "epmcAuthMan": "N",
+        "nihAuthMan": "N",
+        "hasTMAccessionNumbers": "Y",
+        "tmAccessionTypeList": {
+          "accessionType": [
+            "doi"
+          ]
+        },
+        "dateOfCreation": "2026-06-26",
+        "dateOfRevision": "2026-06-26",
+        "electronicPublicationDate": "2026-06-01",
+        "firstPublicationDate": "2026-06-01",
+        "firstIndexDate": "2026-06-26",
+        "fullTextReceivedDate": "2026-06-26",
+        "hasEvaluations": "N"
+      },
+      {
+        "id": "41513919",
+        "source": "MED",
+        "pmid": "41513919",
+        "pmcid": "PMC12982683",
+        "fullTextIdList": {
+          "fullTextId": [
+            "PMC12982683"
+          ]
+        },
+        "doi": "10.1007/s10815-025-03793-y",
+        "title": "Study of comparative performance of general-purpose LLM-based systems in predicting IVF outcomes.",
+        "authorString": "Dinç C, Öz ÖF, Arıkan SB, Doğan S, Özekinci M, Doğan NU, Mendilcioğlu İ.",
+        "authorList": {
+          "author": [
+            {
+              "fullName": "Dinç C",
+              "lastName": "Dinç",
+              "firstName": "Can",
+              "initials": "C",
+              "authorAffiliationDetailsList": {
+                "authorAffiliation": [
+                  {
+                    "affiliation": "Department of Gynecology and Obstetrics, Akdeniz University, Antalya, Turkey. candinc@akdeniz.edu.tr."
+                  }
+                ]
+              }
+            },
+            {
+              "fullName": "Öz ÖF",
+              "lastName": "Öz",
+              "firstName": "Ömer Faruk",
+              "initials": "ÖF",
+              "authorId": {
+                "type": "ORCID",
+                "value": "0000-0002-5716-7210"
+              },
+              "authorAffiliationDetailsList": {
+                "authorAffiliation": [
+                  {
+                    "affiliation": "Department of Gynecology and Obstetrics, Akdeniz University, Antalya, Turkey."
+                  }
+                ]
+              }
+            },
+            {
+              "fullName": "Arıkan SB",
+              "lastName": "Arıkan",
+              "firstName": "Saltuk Buğra",
+              "initials": "SB",
+              "authorAffiliationDetailsList": {
+                "authorAffiliation": [
+                  {
+                    "affiliation": "Department of Gynecology and Obstetrics, Akdeniz University, Antalya, Turkey."
+                  }
+                ]
+              }
+            },
+            {
+              "fullName": "Doğan S",
+              "lastName": "Doğan",
+              "firstName": "Selen",
+              "initials": "S",
+              "authorAffiliationDetailsList": {
+                "authorAffiliation": [
+                  {
+                    "affiliation": "Department of Gynecology and Obstetrics, Akdeniz University, Antalya, Turkey."
+                  }
+                ]
+              }
+            },
+            {
+              "fullName": "Özekinci M",
+              "lastName": "Özekinci",
+              "firstName": "Murat",
+              "initials": "M",
+              "authorAffiliationDetailsList": {
+                "authorAffiliation": [
+                  {
+                    "affiliation": "Department of Gynecology and Obstetrics, Akdeniz University, Antalya, Turkey."
+                  }
+                ]
+              }
+            },
+            {
+              "fullName": "Doğan NU",
+              "lastName": "Doğan",
+              "firstName": "Nasuh Utku",
+              "initials": "NU",
+              "authorAffiliationDetailsList": {
+                "authorAffiliation": [
+                  {
+                    "affiliation": "Department of Gynecology and Obstetrics, Akdeniz University, Antalya, Turkey."
+                  }
+                ]
+              }
+            },
+            {
+              "fullName": "Mendilcioğlu İ",
+              "lastName": "Mendilcioğlu",
+              "firstName": "İnanç",
+              "initials": "İ",
+              "authorAffiliationDetailsList": {
+                "authorAffiliation": [
+                  {
+                    "affiliation": "Department of Gynecology and Obstetrics, Akdeniz University, Antalya, Turkey."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "authorIdList": {
+          "authorId": [
+            {
+              "type": "ORCID",
+              "value": "0000-0002-5716-7210"
+            }
+          ]
+        },
+        "dataLinksTagsList": {
+          "dataLinkstag": [
+            "altmetrics"
+          ]
+        },
+        "journalInfo": {
+          "issue": "3",
+          "volume": "43",
+          "journalIssueId": 4148438,
+          "dateOfPublication": "2026 Mar",
+          "monthOfPublication": 3,
+          "yearOfPublication": 2026,
+          "journal": {
+            "medlineAbbreviation": "J Assist Reprod Genet",
+            "title": "Journal of assisted reproduction and genetics",
+            "essn": "1573-7330",
+            "issn": "1058-0468",
+            "nlmid": "9206495",
+            "isoabbreviation": "J Assist Reprod Genet"
+          },
+          "printPublicationDate": "2026-03-01"
+        },
+        "pubYear": "2026",
+        "pageInfo": "731-739",
+        "abstractText": "<h4>Background and objective</h4>Artificial intelligence (AI) has emerged as a promising tool for clinical decision support in reproductive medicine, yet the performance of general-purpose large language models (LLMs) in predicting in vitro fertilization (IVF) outcomes remains insufficiently characterized. This exploratory proof-of-concept study aimed to evaluate and compare the out-of-the-box performance of three widely accessible LLM-based systems (ChatGPT, DeepSeek, and Gemini) in forecasting key clinical and laboratory outcomes of IVF treatments.<h4>Methods</h4>This retrospective single-center study used data from 1473 autologous IVF/ICSI cycles, each representing a unique patient. For each cycle, relevant clinical and laboratory variables were incorporated into a standardized anonymized patient-level vignette and submitted via the publicly available web interfaces of three LLMs (ChatGPT, DeepSeek, Gemini) without any fine-tuning or internal customization. The models were asked to predict stimulation protocol, ovulation trigger type, total and mature oocyte counts, usable embryo counts, and clinical pregnancy. Predictive performance was evaluated using accuracy and tolerance-based accuracy for categorical and count-based outcomes, mean absolute error for numerical predictions, and the area under the receiver operating characteristic (ROC) curve for clinical pregnancy.<h4>Results</h4>Gemini achieved the highest accuracy in predicting stimulation protocols (51.26%) and embryo counts (68.22%), while DeepSeek demonstrated the lowest numerical error for oocyte count predictions. Clinical pregnancy prediction was the most challenging task; all models showed only moderate discrimination, with Gemini achieving the highest AUC (0.711), followed by ChatGPT (0.690) and DeepSeek (0.676). Overall, model performance varied considerably across tasks and remained below thresholds that would be considered sufficient for reliable stand-alone clinical use.<h4>Conclusions</h4>In this exploratory proof-of-concept setting, general-purpose AI systems showed variable and overall suboptimal performance in predicting IVF outcomes from standardized clinical vignettes. Although certain models demonstrated relative strengths in specific tasks, none reached the reliability, consistency, or interpretability required for safe clinical implementation. These findings indicate that, in their current form, such models should not be used as clinical decision-support tools for IVF decision-making and that their use should remain restricted to carefully controlled research settings until they have been prospectively validated in multicenter cohorts and systematically compared with rigorously developed, task-specific prediction models. This study provides comparative insight into how these AI systems behave in IVF-related prediction tasks and underscores the need for cautious interpretation of AI-generated outputs.",
+        "affiliation": "Department of Gynecology and Obstetrics, Akdeniz University, Antalya, Turkey. candinc@akdeniz.edu.tr.",
+        "publicationStatus": "ppublish",
+        "language": "eng",
+        "pubModel": "Print-Electronic",
+        "pubTypeList": {
+          "pubType": [
+            "Comparative Study",
+            "research-article",
+            "Journal Article"
+          ]
+        },
+        "grantsList": {
+          "grant": [
+            {
+              "agency": "Akdeniz University",
+              "orderIn": 0
+            }
+          ]
+        },
+        "meshHeadingList": {
+          "meshHeading": [
+            {
+              "majorTopic_YN": "N",
+              "descriptorName": "Humans"
+            },
+            {
+              "majorTopic_YN": "Y",
+              "descriptorName": "Fertilization in Vitro",
+              "meshQualifierList": {
+                "meshQualifier": [
+                  {
+                    "majorTopic_YN": "N",
+                    "abbreviation": "MT",
+                    "qualifierName": "methods"
+                  }
+                ]
+              }
+            },
+            {
+              "majorTopic_YN": "N",
+              "descriptorName": "Ovulation Induction",
+              "meshQualifierList": {
+                "meshQualifier": [
+                  {
+                    "majorTopic_YN": "N",
+                    "abbreviation": "MT",
+                    "qualifierName": "methods"
+                  }
+                ]
+              }
+            },
+            {
+              "majorTopic_YN": "N",
+              "descriptorName": "Pregnancy Rate"
+            },
+            {
+              "majorTopic_YN": "N",
+              "descriptorName": "Retrospective Studies"
+            },
+            {
+              "majorTopic_YN": "N",
+              "descriptorName": "ROC Curve"
+            },
+            {
+              "majorTopic_YN": "N",
+              "descriptorName": "Pregnancy"
+            },
+            {
+              "majorTopic_YN": "Y",
+              "descriptorName": "Artificial Intelligence"
+            },
+            {
+              "majorTopic_YN": "N",
+              "descriptorName": "Adult"
+            },
+            {
+              "majorTopic_YN": "N",
+              "descriptorName": "Female"
+            },
+            {
+              "majorTopic_YN": "N",
+              "descriptorName": "Large Language Models"
+            },
+            {
+              "majorTopic_YN": "N",
+              "descriptorName": "Intelligent Systems"
+            },
+            {
+              "majorTopic_YN": "N",
+              "descriptorName": "Predictive Learning Models"
+            },
+            {
+              "majorTopic_YN": "N",
+              "descriptorName": "Prediction Algorithms"
+            }
+          ]
+        },
+        "keywordList": {
+          "keyword": [
+            "Artificial intelligence",
+            "In Vitro Fertilization",
+            "Reproductive Medicine",
+            "Large Language Models",
+            "Clinical Pregnancy Prediction",
+            "Ivf Protocol Prediction",
+            "Oocyte Count Prediction"
+          ]
+        },
+        "subsetList": {
+          "subset": [
+            {
+              "code": "IM",
+              "name": "Index Medicus"
+            }
+          ]
+        },
+        "fullTextUrlList": {
+          "fullTextUrl": [
+            {
+              "availability": "Subscription required",
+              "availabilityCode": "S",
+              "documentStyle": "doi",
+              "site": "DOI",
+              "url": "https://doi.org/10.1007/s10815-025-03793-y"
+            },
+            {
+              "availability": "Open access",
+              "availabilityCode": "OA",
+              "documentStyle": "html",
+              "site": "Europe_PMC",
+              "url": "https://europepmc.org/articles/PMC12982683"
+            },
+            {
+              "availability": "Open access",
+              "availabilityCode": "OA",
+              "documentStyle": "pdf",
+              "site": "Europe_PMC",
+              "url": "https://europepmc.org/articles/PMC12982683?pdf=render"
+            }
+          ]
+        },
+        "isOpenAccess": "Y",
+        "inEPMC": "Y",
+        "inPMC": "Y",
+        "citedByCount": 3,
+        "hasReferences": "Y",
+        "hasTextMinedTerms": "Y",
+        "hasDbCrossReferences": "N",
+        "hasPDF": "Y",
+        "hasBook": "N",
+        "hasSuppl": "Y",
+        "hasLabsLinks": "Y",
+        "hasData": "Y",
+        "license": "cc by",
+        "authMan": "N",
+        "epmcAuthMan": "N",
+        "nihAuthMan": "N",
+        "hasTMAccessionNumbers": "N",
+        "dateOfCompletion": "2026-06-02",
+        "dateOfCreation": "2026-01-09",
+        "dateOfRevision": "2026-08-13",
+        "electronicPublicationDate": "2026-01-09",
+        "firstPublicationDate": "2026-01-09",
+        "firstIndexDate": "2026-01-10",
+        "fullTextReceivedDate": "2026-03-14",
+        "hasEvaluations": "N"
+      }
+    ]
+  }
+}

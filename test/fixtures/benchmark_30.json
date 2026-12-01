@@ -1,0 +1,906 @@
+{
+  "topic": "Are current AI models ready to predict IVF outcomes?",
+  "createdFrom": "NCBI PubMed E-utilities EFetch XML",
+  "papers": [
+    {
+      "pmid": "41513919",
+      "title": "Study of comparative performance of general-purpose LLM-based systems in predicting IVF outcomes.",
+      "abstract": "BACKGROUND AND OBJECTIVE: Artificial intelligence (AI) has emerged as a promising tool for clinical decision support in reproductive medicine, yet the performance of general-purpose large language models (LLMs) in predicting in vitro fertilization (IVF) outcomes remains insufficiently characterized. This exploratory proof-of-concept study aimed to evaluate and compare the out-of-the-box performance of three widely accessible LLM-based systems (ChatGPT, DeepSeek, and Gemini) in forecasting key clinical and laboratory outcomes of IVF treatments. METHODS: This retrospective single-center study used data from 1473 autologous IVF/ICSI cycles, each representing a unique patient. For each cycle, relevant clinical and laboratory variables were incorporated into a standardized anonymized patient-level vignette and submitted via the publicly available web interfaces of three LLMs (ChatGPT, DeepSeek, Gemini) without any fine-tuning or internal customization. The models were asked to predict stimulation protocol, ovulation trigger type, total and mature oocyte counts, usable embryo counts, and clinical pregnancy. Predictive performance was evaluated using accuracy and tolerance-based accuracy for categorical and count-based outcomes, mean absolute error for numerical predictions, and the area under the receiver operating characteristic (ROC) curve for clinical pregnancy. RESULTS: Gemini achieved the highest accuracy in predicting stimulation protocols (51.26%) and embryo counts (68.22%), while DeepSeek demonstrated the lowest numerical error for oocyte count predictions. Clinical pregnancy prediction was the most challenging task; all models showed only moderate discrimination, with Gemini achieving the highest AUC (0.711), followed by ChatGPT (0.690) and DeepSeek (0.676). Overall, model performance varied considerably across tasks and remained below thresholds that would be considered sufficient for reliable stand-alone clinical use. CONCLUSIONS: In this exploratory proof-of-concept setting, general-purpose AI systems showed variable and overall suboptimal performance in predicting IVF outcomes from standardized clinical vignettes. Although certain models demonstrated relative strengths in specific tasks, none reached the reliability, consistency, or interpretability required for safe clinical implementation. These findings indicate that, in their current form, such models should not be used as clinical decision-support tools for IVF decision-making and that their use should remain restricted to carefully controlled research settings until they have been prospectively validated in multicenter cohorts and systematically compared with rigorously developed, task-specific prediction models. This study provides comparative insight into how these AI systems behave in IVF-related prediction tasks and underscores the need for cautious interpretation of AI-generated outputs.",
+      "pubTypes": [
+        "Journal Article",
+        "Comparative Study"
+      ],
+      "meshTerms": [
+        "Humans",
+        "Female",
+        "Fertilization in Vitro",
+        "Large Language Models",
+        "Pregnancy",
+        "Artificial Intelligence",
+        "Pregnancy Rate",
+        "Retrospective Studies",
+        "Adult",
+        "ROC Curve",
+        "Prediction Algorithms",
+        "Predictive Learning Models",
+        "Ovulation Induction",
+        "Intelligent Systems"
+      ],
+      "year": 2026,
+      "journal": "J Assist Reprod Genet",
+      "authors": "Din&#xe7; C, &#xd6;z &#xd6;F, Ar&#x131;kan SB, Do&#x11f;an S, &#xd6;zekinci M, Do&#x11f;an NU",
+      "source": "pubmed",
+      "sources": [
+        "PubMed"
+      ],
+      "grade": "A",
+      "expectedDesignAny": [
+        "Retrospective Cohort Study",
+        "Prediction Model Study"
+      ]
+    },
+    {
+      "pmid": "39237547",
+      "title": "Automatic ploidy prediction and quality assessment of human blastocysts using time-lapse imaging.",
+      "abstract": "Assessing fertilized human embryos is crucial for in vitro fertilization, a task being revolutionized by artificial intelligence. Existing models used for embryo quality assessment and ploidy detection could be significantly improved by effectively utilizing time-lapse imaging to identify critical developmental time points for maximizing prediction accuracy. Addressing this, we develop and compare various embryo ploidy status prediction models across distinct embryo development stages. We present BELA, a state-of-the-art ploidy prediction model that surpasses previous image- and video-based models without necessitating input from embryologists. BELA uses multitask learning to predict quality scores that are thereafter used to predict ploidy status. By achieving an area under the receiver operating characteristic curve of 0.76 for discriminating between euploidy and aneuploidy embryos on the Weill Cornell dataset, BELA matches the performance of models trained on embryologists' manual scores. While not a replacement for preimplantation genetic testing for aneuploidy, BELA exemplifies how such models can streamline the embryo evaluation process.",
+      "pubTypes": [
+        "Journal Article",
+        "Research Support, N.I.H., Extramural",
+        "Research Support, Non-U.S. Gov't"
+      ],
+      "meshTerms": [
+        "Humans",
+        "Time-Lapse Imaging",
+        "Blastocyst",
+        "Ploidies",
+        "Aneuploidy",
+        "Embryonic Development",
+        "Female",
+        "Fertilization in Vitro",
+        "ROC Curve"
+      ],
+      "year": 2024,
+      "journal": "Nat Commun",
+      "authors": "Rajendran S, Brendel M, Barnes J, Zhan Q, Malmsten JE, Zisimopoulos P",
+      "source": "pubmed",
+      "sources": [
+        "PubMed"
+      ],
+      "grade": "A",
+      "expectedDesignAny": [
+        "Prediction Model Study",
+        "Diagnostic Accuracy Study"
+      ]
+    },
+    {
+      "pmid": "38997251",
+      "title": "Artificial intelligence system for outcome evaluations of human in vitro fertilization-derived embryos.",
+      "abstract": "BACKGROUND: In vitro fertilization (IVF) has emerged as a transformative solution for infertility. However, achieving favorable live-birth outcomes remains challenging. Current clinical IVF practices in IVF involve the collection of heterogeneous embryo data through diverse methods, including static images and temporal videos. However, traditional embryo selection methods, primarily reliant on visual inspection of morphology, exhibit variability and are contingent on the experience of practitioners. Therefore, an automated system that can evaluate heterogeneous embryo data to predict the final outcomes of live births is highly desirable. METHODS: We employed artificial intelligence (AI) for embryo morphological grading, blastocyst embryo selection, aneuploidy prediction, and final live-birth outcome prediction. We developed and validated the AI models using multitask learning for embryo morphological assessment, including pronucleus type on day 1 and the number of blastomeres, asymmetry, and fragmentation of blastomeres on day 3, using 19,201 embryo photographs from 8271 patients. A neural network was trained on embryo and clinical metadata to identify good-quality embryos for implantation on day 3 or day 5, and predict live-birth outcomes. Additionally, a 3D convolutional neural network was trained on 418 time-lapse videos of preimplantation genetic testing (PGT)-based ploidy outcomes for the prediction of aneuploidy and consequent live-birth outcomes. RESULTS: These two approaches enabled us to automatically assess the implantation potential. By combining embryo and maternal metrics in an ensemble AI model, we evaluated live-birth outcomes in a prospective cohort that achieved higher accuracy than experienced embryologists (46.1% vs. 30.7% on day 3, 55.0% vs. 40.7% on day 5). Our results demonstrate the potential for AI-based selection of embryos based on characteristics beyond the observational abilities of human clinicians (area under the curve: 0.769, 95% confidence interval: 0.709-0.820). These findings could potentially provide a noninvasive, high-throughput, and low-cost screening tool to facilitate embryo selection and achieve better outcomes. CONCLUSIONS: Our study underscores the AI model's ability to provide interpretable evidence for clinicians in assisted reproduction, highlighting its potential as a noninvasive, efficient, and cost-effective tool for improved embryo selection and enhanced IVF outcomes. The convergence of cutting-edge technology and reproductive medicine has opened new avenues for addressing infertility challenges and optimizing IVF success rates.",
+      "pubTypes": [
+        "Journal Article"
+      ],
+      "meshTerms": [
+        "Humans",
+        "Fertilization in Vitro",
+        "Artificial Intelligence",
+        "Female",
+        "Pregnancy",
+        "Adult",
+        "Preimplantation Diagnosis",
+        "Embryo Transfer",
+        "Blastocyst",
+        "Aneuploidy"
+      ],
+      "year": 2024,
+      "journal": "Chin Med J (Engl)",
+      "authors": "Sun L, Li J, Zeng S, Luo Q, Miao H, Liang Y",
+      "source": "pubmed",
+      "sources": [
+        "PubMed"
+      ],
+      "grade": "A",
+      "expectedDesignAny": [
+        "Observational Study",
+        "Prediction Model Study",
+        "Retrospective Cohort Study",
+        "Cohort Study",
+        "Diagnostic Accuracy Study"
+      ]
+    },
+    {
+      "pmid": "37877410",
+      "title": "Unpacking the artificial intelligence toolbox for embryo ploidy prediction.",
+      "abstract": "",
+      "pubTypes": [
+        "Journal Article"
+      ],
+      "meshTerms": [
+        "Humans",
+        "Artificial Intelligence",
+        "Ploidies",
+        "Embryo, Mammalian"
+      ],
+      "year": 2023,
+      "journal": "Hum Reprod",
+      "authors": "Serdarogullari M, Liperis G, Sharma K, Ammar OF, Uraji J, Cimadomo D",
+      "source": "pubmed",
+      "sources": [
+        "PubMed"
+      ],
+      "grade": "A",
+      "expectedDesignAny": [
+        "Observational Study",
+        "Prediction Model Study",
+        "Retrospective Cohort Study",
+        "Cohort Study",
+        "Diagnostic Accuracy Study"
+      ]
+    },
+    {
+      "pmid": "41202946",
+      "title": "Rethinking embryology dogma.",
+      "abstract": "Nearly five decades after the birth of the first in vitro fertilization child, the embryology laboratory still depends largely on manual, experience-driven techniques shaped by earlier technological constraints. Despite remarkable advances in imaging, bioengineering, and computational analysis, many core procedures remain resistant to redesign. This View and Review calls for a fundamental re-evaluation of laboratory dogma, proposing that future progress in assisted reproduction must rest on exploration, measurable process control, reproducibility, and clinical validation. Emerging automation experiments suggest that delicate procedures such as dish preparation, denudation, and micromanipulation may soon be performed with precision equal to or exceeding that of skilled human operators. Yet feasibility alone does not guarantee benefit; rigorous noninferiority and safety studies are essential. Likewise, static embryo culture, once justified by its simplicity, should be re-examined, considering continuous monitoring, dynamic perfusion, and adaptive control of oxygen, pH, and nutrient composition. These refinements may approximate but not replicate in vivo physiology, offering diverse routes to improve stability and reduce interlaboratory variability. The most rapidly advancing frontier is embryo selection. Traditional morphology and time-lapse assessment are being augmented by high-resolution imaging, metabolic and proteomic profiling, and both invasive and noninvasive genetic testing. Artificial intelligence provides a framework for integrating these data modalities and supporting consistent advice-based evaluation. Its value lies not only in potential superiority to expert judgment, but also in its ability to emulate expertise, accelerate training, and strengthen the reliability of dynamic, forward-looking laboratories. Together, these developments signal a gradual shift from tradition-based practice toward a scientifically engineered system of assisted reproduction. Through the integration of automation replacing or imitating gamete and embryo pipetting, adaptive culture, comprehensive embryo assessment, and validated artificial intelligence tools, the modern in vitro fertilization laboratory may achieve more predictable outcomes, shorten learning curves, and expand access to effective treatment worldwide.",
+      "pubTypes": [
+        "Journal Article",
+        "Review"
+      ],
+      "meshTerms": [
+        "Humans",
+        "Embryology",
+        "Reproductive Techniques, Assisted",
+        "Embryo Culture Techniques",
+        "Female",
+        "Animals",
+        "Reproducibility of Results",
+        "Pregnancy",
+        "Artificial Intelligence",
+        "Fertilization in Vitro"
+      ],
+      "year": 2026,
+      "journal": "Fertil Steril",
+      "authors": "Racowsky C, Cohen J, Gardner DK, Sakkas D, Rienzi L",
+      "source": "pubmed",
+      "sources": [
+        "PubMed"
+      ],
+      "grade": "C",
+      "expectedDesignAny": [
+        "Narrative Review",
+        "Observational Study"
+      ]
+    },
+    {
+      "pmid": "42914619",
+      "title": "Impact of artificial intelligence in embryo selection to improve pregnancy rates per transfer in IVF cycles: a systematic review and meta-analysis.",
+      "abstract": "BACKGROUND: Embryo selection is one of the most critical determinants of success in in vitro fertilization (IVF). Conventional approaches based on static morphological grading and time-lapse imaging (TLI) remain subjective and show only modest predictive accuracy. Artificial intelligence (AI) tools, including deep learning-based platforms such as iDAScore and KIDScore, have emerged as potentially more standardized alternatives, yet their true clinical impact on per-transfer outcomes remains uncertain. OBJECTIVES: To determine whether AI-assisted embryo selection offers measurable clinical advantages over conventional morphology-based methods in IVF. SEARCH STRATEGY: A systematic review and meta-analysis was conducted by searching four electronic databases (PubMed, Scopus, Embase, and the Cochrane Library) from January 2013 to April 2024. SELECTION CRITERIA: Randomized controlled trials (RCTs) and observational cohort studies evaluating AI-assisted embryo selection versus conventional morphology in IVF cycles without preimplantation genetic testing for aneuploidy (PGT-A), reporting at least one of clinical pregnancy rate (CPR), implantation rate (IR), or live birth rate (LBR). DATA COLLECTION AND ANALYSIS: Two reviewers independently screened records and extracted data. Study quality was assessed using the Cochrane Risk of Bias 2 tool for the RCT and the Newcastle-Ottawa Scale for observational studies. Where arm-level data were available, risk ratios (RR) with 95% confidence intervals (CI) were pooled using a random-effects model. RESULTS: Ten studies were included. Only two reported arm-level outcomes suitable for meta-analysis. The pooled estimate showed no significant difference in clinical pregnancy rate between AI-assisted and morphology-based selection (RR&#x202f;=&#x202f;0.99, 95% CI 0.87-1.12; I2&#x202f;=&#x202f;26.5%), with no statistically significant difference between the two methods. The remaining eight studies reported predictive performance metrics with area under the receiver operating characteristic curve values of 0.85-0.96, though these did not consistently translate into improved per-cycle outcomes. Implantation and live birth rates were inconsistently reported and could not be pooled. CONCLUSION: AI-based embryo scoring showed no statistically significant difference compared with conventional morphology for per-transfer clinical pregnancy rate, with potential advantages in standardization and inter-observer consistency. However, superiority remains unconfirmed and key patient-centered outcomes including cumulative live birth rate, miscarriage rate, and time-to-pregnancy were not reported in available studies. Larger multicenter RCTs with standardized outcome reporting are required.",
+      "pubTypes": [
+        "Journal Article",
+        "Systematic Review",
+        "Meta-Analysis",
+        "Review"
+      ],
+      "meshTerms": [
+        "Humans",
+        "Pregnancy",
+        "Female",
+        "Artificial Intelligence",
+        "Pregnancy Rate",
+        "Fertilization in Vitro",
+        "Embryo Transfer",
+        "Embryo Implantation"
+      ],
+      "year": 2026,
+      "journal": "Eur J Obstet Gynecol Reprod Biol",
+      "authors": "Yaghi S, Gasol FF, Espin&#xf3;s JJ, Checa MA, Owais A, Fares A",
+      "source": "pubmed",
+      "sources": [
+        "PubMed"
+      ],
+      "grade": "B",
+      "expectedDesignAny": [
+        "Systematic Review and Meta-Analysis",
+        "Systematic Review"
+      ]
+    },
+    {
+      "pmid": "42092958",
+      "title": "Artificial intelligence in ovarian pathophysiology and management: a systematic review and meta-analysis.",
+      "abstract": "BACKGROUND: The integration of artificial intelligence (AI) into reproductive medicine and gynecologic oncology has driven transformative advances in the diagnosis, prognosis, and management of ovarian conditions, including malignancies, endocrine disorders, and functional impairments. OBJECTIVE: This PRISMA 2020-compliant systematic review and meta-analysis synthesizes evidence from 81 peer-reviewed studies to evaluate the efficacy, clinical applications, and limitations of AI and machine learning (ML) models across the full spectrum of ovarian health and disease. METHODS: A systematic literature search was conducted across PubMed/MEDLINE, Embase, Web of Science, Cochrane Library, and Scopus for studies published between January 2015 and January 2026. Eligible studies included the development, validation, or clinical application of AI/ML models for ovarian pathophysiology or management. Study quality was appraised using the QUADAS-2 tool for diagnostic accuracy studies and the PROBAST tool for predictive modeling studies. Narrative synthesis and random-effects meta-analysis were performed, with pre-specified subgroup analyses, meta-regression, and sensitivity analyses to explore heterogeneity. Applications were categorized into ovarian cancer (diagnosis, staging, prognosis, treatment guidance), reproductive endocrinology (ovarian reserve, Polycystic Ovary Syndrome (PCOS), ovarian stimulation), and fundamental ovarian biology. RESULTS: AI models demonstrated high diagnostic accuracy for ovarian cancer using multimodal data, including ultrasound radiomics (pooled sensitivity 89-94%, specificity 85-91%, AUC 0.92) and integrated serum biomarkers (AUC 0.94). Explainable AI (XAI) platforms effectively predicted complete surgical cytoreduction in advanced ovarian cancer (pooled AUC 0.87). In reproductive medicine, AI algorithms optimized ovarian stimulation protocols and predicted follicular growth, with reliable performance for forecasting ovarian response in IVF (pooled AUC 0.81). Substantial heterogeneity (I&#xb2; 68-85% across primary analyses) was identified, driven predominantly by retrospective study design, variable AI architectures, and lack of standardized validation. Only 22% of included studies reported prospective, multicenter external validation. CONCLUSION: AI holds significant promise for personalizing and improving care for ovarian conditions. Translation from research to routine clinical practice requires rigorous prospective multicenter validation, standardized methodological and reporting frameworks, seamless clinical workflow integration, and robust ethical and regulatory governance to ensure responsible, equitable implementation. TRIAL REGISTRATION: PROSPERO Registration: CRD42026348721 https://www.crd.york.ac.uk/prospero/display_record.php?ID=CRD42026348721.",
+      "pubTypes": [
+        "Journal Article",
+        "Systematic Review",
+        "Meta-Analysis"
+      ],
+      "meshTerms": [
+        "Female",
+        "Humans",
+        "Artificial Intelligence",
+        "Ovarian Neoplasms",
+        "Ovary",
+        "Machine Learning",
+        "Prognosis"
+      ],
+      "year": 2026,
+      "journal": "J Ovarian Res",
+      "authors": "Yu H, Peng L",
+      "source": "pubmed",
+      "sources": [
+        "PubMed"
+      ],
+      "grade": "B",
+      "expectedDesignAny": [
+        "Systematic Review and Meta-Analysis",
+        "Systematic Review"
+      ]
+    },
+    {
+      "pmid": "40264925",
+      "title": "Deep learning applications for human embryo assessment using time-lapse imaging: scoping review.",
+      "abstract": "BACKGROUND: The integration of deep learning (DL) and time-lapse imaging technologies offers new possibilities for improving embryo assessment and selection in clinical in vitro Fertilization (IVF). OBJECTIVES: This scoping review aims to explore the range of deep learning model applications in the evaluation and selection of embryos monitored through time-lapse imaging systems. METHODS: A total of 6 electronic databases (Scopus, MEDLINE, EMBASE, ACM Digital Library, IEEE Xplore, and Google Scholar) were searched for peer-reviewed literature published before May 2024. We adhered to the PRISMA guidelines for reporting scoping reviews. RESULTS: Out of the 773 articles reviewed, 77 met the inclusion criteria. Over the past four years, the use of DL in embryo analysis has increased rapidly. The primary applications of DL in the reviewed studies included predicting embryo development and quality (61%, n&#x2009;=&#x2009;47) and forecasting clinical outcomes, such as pregnancy and implantation (35%, n&#x2009;=&#x2009;27). The number of embryos involved in the studies exhibited significant variation, with a mean of 10,485 (SD&#x2009;=&#x2009;35,593) and a range from 20 to 249,635 embryos. A variety of data types have been used, namely images of blastocyst-stage embryos (47%, n&#x2009;=&#x2009;36), followed by combined images of cleavage and blastocyst stages (23%, n&#x2009;=&#x2009;18). Most of the studies did not provide maternal age details (82%, n&#x2009;=&#x2009;63). Convolutional neural networks (CNNs) were the predominant deep learning architecture used, accounting for 81% (n&#x2009;=&#x2009;62) of the studies. All studies utilized time-lapse video images (100%) as training data, while some also incorporated demographics, clinical and reproductive histories, and IVF cycle parameters. Most studies utilized accuracy as the discriminative measure (58%, n&#x2009;=&#x2009;45). CONCLUSION: Our results highlight the diverse applications and potential of deep learning in clinical IVF and suggest directions for future advancements in embryo evaluation and selection techniques.",
+      "pubTypes": [
+        "Journal Article",
+        "Systematic Review"
+      ],
+      "meshTerms": [],
+      "year": 2025,
+      "journal": "Front Reprod Health",
+      "authors": "AlSaad R, Abusarhan L, Odeh N, Abd-Alrazaq A, Choucair F, Zegour R",
+      "source": "pubmed",
+      "sources": [
+        "PubMed"
+      ],
+      "grade": "B",
+      "expectedDesignAny": [
+        "Systematic Review",
+        "Scoping Review"
+      ]
+    },
+    {
+      "pmid": "37588797",
+      "title": "Embryo selection through artificial intelligence versus embryologists: a systematic review.",
+      "abstract": "STUDY QUESTION: What is the present performance of artificial intelligence (AI) decision support during embryo selection compared to the standard embryo selection by embryologists? SUMMARY ANSWER: AI consistently outperformed the clinical teams in all the studies focused on embryo morphology and clinical outcome prediction during embryo selection assessment. WHAT IS KNOWN ALREADY: The ART success rate is &#x223c;30%, with a worrying trend of increasing female age correlating with considerably worse results. As such, there have been ongoing efforts to address this low success rate through the development of new technologies. With the advent of AI, there is potential for machine learning to be applied in such a manner that areas limited by human subjectivity, such as embryo selection, can be enhanced through increased objectivity. Given the potential of AI to improve IVF success rates, it remains crucial to review the performance between AI and embryologists during embryo selection. STUDY DESIGN SIZE DURATION: The search was done across PubMed, EMBASE, Ovid Medline, and IEEE Xplore from 1 June 2005 up to and including 7 January 2022. Included articles were also restricted to those written in English. Search terms utilized across all databases for the study were: ('Artificial intelligence' OR 'Machine Learning' OR 'Deep learning' OR 'Neural network') AND ('IVF' OR 'in vitro fertili*' OR 'assisted reproductive techn*' OR 'embryo'), where the character '*' refers the search engine to include any auto completion of the search term. PARTICIPANTS/MATERIALS SETTING METHODS: A literature search was conducted for literature relating to AI applications to IVF. Primary outcomes of interest were accuracy, sensitivity, and specificity of the embryo morphology grade assessments and the likelihood of clinical outcomes, such as clinical pregnancy after IVF treatments. Risk of bias was assessed using the Modified Down and Black Checklist. MAIN RESULTS AND THE ROLE OF CHANCE: Twenty articles were included in this review. There was no specific embryo assessment day across the studies-Day 1 until Day 5/6 of embryo development was investigated. The types of input for training AI algorithms were images and time-lapse (10/20), clinical information (6/20), and both images and clinical information (4/20). Each AI model demonstrated promise when compared to an embryologist's visual assessment. On average, the models predicted the likelihood of successful clinical pregnancy with greater accuracy than clinical embryologists, signifying greater reliability when compared to human prediction. The AI models performed at a median accuracy of 75.5% (range 59-94%) on predicting embryo morphology grade. The correct prediction (Ground Truth) was defined through the use of embryo images according to post embryologists' assessment following local respective guidelines. Using blind test datasets, the embryologists' accuracy prediction was 65.4% (range 47-75%) with the same ground truth provided by the original local respective assessment. Similarly, AI models had a median accuracy of 77.8% (range 68-90%) in predicting clinical pregnancy through the use of patient clinical treatment information compared to 64% (range 58-76%) when performed by embryologists. When both images/time-lapse and clinical information inputs were combined, the median accuracy by the AI models was higher at 81.5% (range 67-98%), while clinical embryologists had a median accuracy of 51% (range 43-59%). LIMITATIONS REASONS FOR CAUTION: The findings of this review are based on studies that have not been prospectively evaluated in a clinical setting. Additionally, a fair comparison of all the studies were deemed unfeasible owing to the heterogeneity of the studies, development of the AI models, database employed and the study design and quality. WIDER IMPLICATIONS OF THE FINDINGS: AI provides considerable promise to the IVF field and embryo selection. However, there needs to be a shift in developers' perception of the clinical outcome from successful implantation towards ongoing pregnancy or live birth. Additionally, existing models focus on locally generated databases and many lack external validation. STUDY FUNDING/COMPETING INTERESTS: This study was funded by Monash Data Future Institute. All authors have no conflicts of interest to declare. REGISTRATION NUMBER: CRD42021256333.",
+      "pubTypes": [
+        "Journal Article"
+      ],
+      "meshTerms": [],
+      "year": 2023,
+      "journal": "Hum Reprod Open",
+      "authors": "Salih M, Austin C, Warty RR, Tiktin C, Rolnik DL, Momeni M",
+      "source": "pubmed",
+      "sources": [
+        "PubMed"
+      ],
+      "grade": "B",
+      "expectedDesignAny": [
+        "Systematic Review"
+      ]
+    },
+    {
+      "pmid": "39733809",
+      "title": "Artificial intelligence in in-vitro fertilization (IVF): A new era of precision and personalization in fertility treatments.",
+      "abstract": "In-vitro fertilization (IVF) has been a transformative advancement in assisted reproductive technology. However, success rates remain suboptimal, with only about one-third of cycles resulting in pregnancy and fewer leading to live births. This narrative review explores the potential of artificial intelligence (AI), machine learning (ML), and deep learning (DL) to enhance various stages of the IVF process. Personalization of ovarian stimulation protocols, gamete selection, and embryo annotation and selection are critical areas where AI may benefit significantly. AI-driven tools can analyze vast datasets to predict optimal stimulation protocols, potentially improving oocyte quality and fertilization rates. In sperm and oocyte quality assessment, AI can offer precise, objective analyses, reducing subjectivity and standardizing evaluations. In embryo selection, AI can analyze time-lapse imaging and morphological data to support the prediction of embryo viability, potentially aiding implantation outcomes. However, the role of AI in improving clinical outcomes remains to be confirmed by large-scale, well-designed clinical trials. Additionally, AI has the potential to enhance quality control and workflow optimization within IVF laboratories by continuously monitoring key performance indicators (KPIs) and facilitating efficient resource utilization. Ethical considerations, including data privacy, algorithmic bias, and fairness, are paramount for the responsible implementation of AI in IVF. Future research should prioritize validating AI tools in diverse clinical settings, ensuring their applicability and reliability. Collaboration among AI experts, clinicians, and embryologists is essential to drive innovation and improve outcomes in assisted reproduction. AI's integration into IVF holds promise for advancing patient care, but its clinical potential requires careful evaluation and ongoing refinement.",
+      "pubTypes": [
+        "Journal Article",
+        "Review"
+      ],
+      "meshTerms": [
+        "Humans",
+        "Fertilization in Vitro",
+        "Artificial Intelligence",
+        "Female",
+        "Pregnancy",
+        "Precision Medicine",
+        "Ovulation Induction",
+        "Machine Learning",
+        "Male",
+        "Deep Learning"
+      ],
+      "year": 2025,
+      "journal": "J Gynecol Obstet Hum Reprod",
+      "authors": "Olawade DB, Teke J, Adeleye KK, Weerasinghe K, Maidoki M, Clement David-Olawade A",
+      "source": "pubmed",
+      "sources": [
+        "PubMed"
+      ],
+      "grade": "B",
+      "expectedDesignAny": [
+        "Narrative Review"
+      ]
+    },
+    {
+      "pmid": "37211062",
+      "title": "Artificial intelligence in the in&#xa0;vitro fertilization laboratory: a review of advancements over the last decade.",
+      "abstract": "The integration of artificial intelligence (AI) and deep learning algorithms into medical care has been the focus of development over the last decade, particularly in the field of assisted reproductive technologies and in&#xa0;vitro fertilization (IVF). With embryo morphology the cornerstone of clinical decision making for IVF, the field of IVF is highly reliant on visual assessments that can be prone to error and subjectivity and be dependent on the level of training and expertise of the observing embryologist. Implementing AI algorithms into the IVF laboratory allows for reliable, objective, and timely assessments of both clinical parameters and microscopy images. This review discusses the ever-expanding applications of AI algorithms within the IVF embryology laboratory, aiming to discuss the many advances in multiple aspects of the IVF process. We will discuss how AI will improve various processes and procedures such as assessing oocyte quality, sperm selection, fertilization assessment, embryo assessment, ploidy prediction, embryo transfer selection, cell tracking, embryo witnessing, micromanipulation, and quality management. Overall, AI provides great potential and promise to improve not only clinical outcomes but also laboratory efficiency, a key focus because IVF clinical volume continues to increase nationwide.",
+      "pubTypes": [
+        "Journal Article",
+        "Review"
+      ],
+      "meshTerms": [
+        "Male",
+        "Animals",
+        "Artificial Intelligence",
+        "Semen",
+        "Fertilization in Vitro",
+        "Embryo Transfer",
+        "Reproductive Techniques, Assisted"
+      ],
+      "year": 2023,
+      "journal": "Fertil Steril",
+      "authors": "Jiang VS, Bormann CL",
+      "source": "pubmed",
+      "sources": [
+        "PubMed"
+      ],
+      "grade": "B",
+      "expectedDesignAny": [
+        "Narrative Review"
+      ]
+    },
+    {
+      "pmid": "37382282",
+      "title": "Artificial Intelligence in Andrology: From Semen Analysis to Image Diagnostics.",
+      "abstract": "Artificial intelligence (AI) in medicine has gained a lot of momentum in the last decades and has been applied to various fields of medicine. Advances in computer science, medical informatics, robotics, and the need for personalized medicine have facilitated the role of AI in modern healthcare. Similarly, as in other fields, AI applications, such as machine learning, artificial neural networks, and deep learning, have shown great potential in andrology and reproductive medicine. AI-based tools are poised to become valuable assets with abilities to support and aid in diagnosing and treating male infertility, and in improving the accuracy of patient care. These automated, AI-based predictions may offer consistency and efficiency in terms of time and cost in infertility research and clinical management. In andrology and reproductive medicine, AI has been used for objective sperm, oocyte, and embryo selection, prediction of surgical outcomes, cost-effective assessment, development of robotic surgery, and clinical decision-making systems. In the future, better integration and implementation of AI into medicine will undoubtedly lead to pioneering evidence-based breakthroughs and the reshaping of andrology and reproductive medicine.",
+      "pubTypes": [
+        "Journal Article",
+        "Review"
+      ],
+      "meshTerms": [],
+      "year": 2024,
+      "journal": "World J Mens Health",
+      "authors": "Ghayda RA, Cannarella R, Calogero AE, Shah R, Rambhatla A, Zohdy W",
+      "source": "pubmed",
+      "sources": [
+        "PubMed"
+      ],
+      "grade": "C",
+      "expectedDesignAny": [
+        "Narrative Review"
+      ]
+    },
+    {
+      "pmid": "33160513",
+      "title": "Artificial intelligence in human in&#xa0;vitro fertilization and embryology.",
+      "abstract": "Embryo evaluation and selection embody the aggregate manifestation of the entire in&#xa0;vitro fertilization (IVF) process. It aims to choose the \"best\" embryos from the larger cohort of fertilized oocytes, the majority of which will be determined to be not viable either as a result of abnormal development or due to chromosomal imbalances. Indeed, it is generally acknowledged that even after embryo selection based on morphology, time-lapse microscopic photography, or embryo biopsy with preimplantation genetic testing, implantation rates in the human are difficult to predict. Our pursuit of enhancing embryo evaluation and selection, as well as increasing live birth rates, will require the adoption of novel technologies. Recently, several artificial intelligence (AI)-based methods have emerged as objective, standardized, and efficient tools for evaluating human embryos. Moreover, AI-based methods can be implemented for other clinical aspects of IVF, such as assessing patient reproductive potential and individualizing gonadotropin stimulation protocols. As AI has the capability to analyze \"big\" data, the ultimate goal will be to apply AI tools to the analysis of all embryological, clinical, and genetic data in an effort to provide patient-tailored treatments. In this chapter, we present an overview of existing AI technologies in reproductive medicine and envision their potential future applications in the field.",
+      "pubTypes": [
+        "Journal Article",
+        "Review"
+      ],
+      "meshTerms": [
+        "Animals",
+        "Artificial Intelligence",
+        "Embryo Implantation",
+        "Embryo, Mammalian",
+        "Embryology",
+        "Fertilization in Vitro",
+        "Humans",
+        "Preimplantation Diagnosis"
+      ],
+      "year": 2020,
+      "journal": "Fertil Steril",
+      "authors": "Zaninovic N, Rosenwaks Z",
+      "source": "pubmed",
+      "sources": [
+        "PubMed"
+      ],
+      "grade": "C",
+      "expectedDesignAny": [
+        "Narrative Review"
+      ]
+    },
+    {
+      "pmid": "38040621",
+      "title": "The neglected emotional drawbacks of the prioritization of embryos to transfer.",
+      "abstract": "In recent years, increasing efforts have been made to develop advanced techniques that could predict the potential of implantation of each single embryo and prioritize the transfer of those at higher chance. The most promising include non-invasive preimplantation genetic testing for aneuploidy and artificial intelligence-based algorithms using time lapse images. The psychological effect of these add-ons is neglected. One could speculate that embarking on another transfer after one or more failures with the prospect of receiving an embryo of lower potential may be distressing for the couple. In addition, the symbolic and mental representation of an embryo with 'lower capacity to implant' is currently unknown but could affect couples' choices and wellbeing. These emotional responses may also undermine adherence to the programme and, ultimately, its real effectiveness. Future trials aimed at evaluating the validity of prioritization procedures must also consider the emotional burden on the couples.",
+      "pubTypes": [
+        "Journal Article"
+      ],
+      "meshTerms": [
+        "Humans",
+        "Female",
+        "Pregnancy",
+        "Artificial Intelligence",
+        "Embryo Implantation",
+        "Genetic Testing",
+        "Aneuploidy",
+        "Emotions",
+        "Preimplantation Diagnosis",
+        "Fertilization in Vitro",
+        "Blastocyst"
+      ],
+      "year": 2024,
+      "journal": "Reprod Biomed Online",
+      "authors": "Spinelli G, Somigliana E, Micci LG, Vigano P, Facchin F, Gramegna MG",
+      "source": "pubmed",
+      "sources": [
+        "PubMed"
+      ],
+      "grade": "C",
+      "expectedDesignAny": [
+        "Observational Study"
+      ]
+    },
+    {
+      "pmid": "37701084",
+      "title": "In Contemporary Reproductive Medicine Human Beings are Not Yet Dispensable.",
+      "abstract": "In the past few years almost every aspect of an IVF cycle has been investigated, including research on sperm, color doppler in follicular studies, prediction of embryo cleavage, prediction of blastocyst formation, scoring blastocyst quality, prediction of euploid blastocysts and live birth from blastocysts, improving the embryo selection process, and for developing deep machine learning (ML) algorithms for optimal IVF stimulation protocols. Also, artificial intelligence (AI)-based methods have been implemented for some clinical aspects of IVF, such as assessing patient reproductive potential and individualizing gonadotropin stimulation protocols. As AI has the inherent capacity to analyze \"Big\" data, the goal will be to apply AI tools to the analysis of all embryological, clinical, and genetic data to provide patient-tailored individualized treatments. Human skillsets including hand eye coordination to perform an embryo transfer is probably the only step of IVF that is outside the realm of AI &amp; ML today. Embryo transfer success is presently human skill dependent and deep machine learning may one day intrude into this sacred space with the advent of programed humanoid robots. Embryo transfer is arguably the rate limiting step in the sequential events that complete an IVF cycle. Many variables play a role in the success of embryo transfer, including catheter type, atraumatic technique, and the use of sonography guidance before and during the procedure of embryo transfer. In contemporary Reproductive Medicine human beings are not yet dispensable.",
+      "pubTypes": [
+        "Editorial"
+      ],
+      "meshTerms": [],
+      "year": 2023,
+      "journal": "J Obstet Gynaecol India",
+      "authors": "Allahbadia GN, Allahbadia SG, Gupta A",
+      "source": "pubmed",
+      "sources": [
+        "PubMed"
+      ],
+      "grade": "C",
+      "expectedDesignAny": [
+        "Editorial",
+        "Observational Study"
+      ]
+    },
+    {
+      "pmid": "42973930",
+      "title": "Integrative follicular fluid biomarkers for oocyte competence and IVF outcomes: from molecular networks to multianalyte panels.",
+      "abstract": "Accurate assessment of oocyte developmental competence remains a major challenge in assisted reproductive technology because conventional morphological grading and ovarian-reserve markers provide limited information about the molecular state of individual follicles. Follicular fluid offers a minimally invasive window into this microenvironment, integrating systemic endocrine inputs with bidirectional oocyte-somatic cell communication, steroidogenesis, metabolic coupling, extracellular-matrix remodeling, periovulatory inflammation, redox homeostasis, mitochondrial function, and angiogenesis. This narrative review synthesizes mechanistic and clinical evidence concerning follicular-fluid biomarkers associated with oocyte maturity, fertilization, embryo development, blastocyst formation, implantation, and live birth. Particular attention is given to granulosa cell-associated signaling networks involving epidermal growth factor-like ligands, pentraxin 3, transforming growth factor-&#x3b2; and bone morphogenetic protein family members, activins and follistatin, glial cell line-derived neurotrophic factor, cytokines, steroid hormones, metabolic intermediates, lipids, oxidative-damage markers, and extracellular-matrix components. Available evidence indicates that individual analytes generally lack sufficient reproducibility, discrimination, and calibration for routine clinical prediction because their concentrations are influenced by patient phenotype, ovarian-stimulation regimen, follicular stage, sampling strategy, preanalytical handling, analytical platform, and outcome definition. Follicular heterogeneity and the statistical non-independence of multiple oocytes obtained from the same patient further complicate biomarker evaluation. We therefore propose a transition from single-analyte measurements toward mechanism-informed, outcome-specific multianalyte panels integrating follicular-fluid measurements with cumulus- or granulosa-cell transcriptomic, proteomic, metabolomic, and lipidomic features. Phenotype-specific models, particularly for polycystic ovary syndrome, may further improve biological interpretation. Clinical translation will require standardized individual-follicle sampling, one-to-one linkage between biomarkers and oocyte or embryo outcomes, targeted assay development, multilevel statistical modeling, independent prospective validation, and demonstration of incremental clinical utility beyond established patient and embryological variables. The ultimate goal is a parsimonious and reproducible biomarker panel that complements, rather than replaces, conventional embryological assessment and supports more individualized IVF decision-making.",
+      "pubTypes": [
+        "Journal Article",
+        "Review"
+      ],
+      "meshTerms": [
+        "Humans",
+        "Female",
+        "Follicular Fluid",
+        "Biomarkers",
+        "Oocytes",
+        "Fertilization in Vitro"
+      ],
+      "year": 2026,
+      "journal": "Front Endocrinol (Lausanne)",
+      "authors": "Chen CY, Lu YT, Chang PH, Chen HJ, Hsueh YW, Chang CW",
+      "source": "pubmed",
+      "sources": [
+        "PubMed"
+      ],
+      "grade": "D",
+      "expectedDesignAny": [
+        "Narrative Review"
+      ]
+    },
+    {
+      "pmid": "38492930",
+      "title": "Predictors of success after in&#xa0;vitro fertilization.",
+      "abstract": "The last few decades have witnessed a rise in the global uptake of in&#xa0;vitro fertilization (IVF) treatment. To ensure optimal use of this technology, it is important for patients and clinicians to have access to tools that can provide accurate estimates of treatment success and understand the contribution of key clinical and laboratory parameters that influence the chance of conception after IVF treatment. The focus of this review was to identify key predictors of IVF treatment success and assess their impact in terms of live birth rates. We have identified 11 predictors that consistently feature in currently available prediction models, including age, duration of infertility, ethnicity, body mass index, antral follicle count, previous pregnancy history, cause of infertility, sperm parameters, number of oocytes collected, morphology of transferred embryos, and day of embryo transfer.",
+      "pubTypes": [
+        "Journal Article",
+        "Review",
+        "Research Support, Non-U.S. Gov't"
+      ],
+      "meshTerms": [
+        "Humans",
+        "Fertilization in Vitro",
+        "Female",
+        "Pregnancy",
+        "Pregnancy Rate",
+        "Treatment Outcome",
+        "Male",
+        "Infertility",
+        "Live Birth",
+        "Predictive Value of Tests",
+        "Embryo Transfer",
+        "Risk Factors"
+      ],
+      "year": 2024,
+      "journal": "Fertil Steril",
+      "authors": "Shingshetty L, Cameron NJ, Mclernon DJ, Bhattacharya S",
+      "source": "pubmed",
+      "sources": [
+        "PubMed"
+      ],
+      "grade": "D",
+      "expectedDesignAny": [
+        "Narrative Review"
+      ]
+    },
+    {
+      "pmid": "39202639",
+      "title": "Endometriosis and In Vitro Fertilization.",
+      "abstract": "In vitro fertilization (IVF) is an established option for the management of infertility in patients with endometriosis, though there remains ongoing debate around the extent to which endometriosis may compromise IVF treatment success, in which fertilization and preimplantation embryo development occur outside the pelvis. Whether endometriosis impacts oocyte and embryo quality and/or endometrial receptivity remains central to this debate. Here, we review the current literature relating to the impact of endometriosis on IVF outcomes and management strategies to consider when performing IVF treatment.",
+      "pubTypes": [
+        "Journal Article",
+        "Review"
+      ],
+      "meshTerms": [
+        "Humans",
+        "Endometriosis",
+        "Female",
+        "Fertilization in Vitro",
+        "Infertility, Female",
+        "Pregnancy"
+      ],
+      "year": 2024,
+      "journal": "Medicina (Kaunas)",
+      "authors": "Latif S, Khanjani S, Saridogan E",
+      "source": "pubmed",
+      "sources": [
+        "PubMed"
+      ],
+      "grade": "D",
+      "expectedDesignAny": [
+        "Narrative Review"
+      ]
+    },
+    {
+      "pmid": "39596263",
+      "title": "Abnormalities of Oocyte Maturation: Mechanisms and Implications.",
+      "abstract": "The elucidation of oocyte maturation mechanisms is paramount for advancing embryo development within the scope of assisted reproductive technologies (ART). Both cytoplasmic and nuclear maturation represent intricate processes governed by tightly regulated cellular pathways, which are essential for ensuring the oocyte's competence for fertilization and subsequent embryogenesis. A comprehensive grasp of these mechanisms is vital, as the maturation stage of the oocyte significantly influences chromosomal integrity, spindle formation, and its ability to support the initial stages of embryonic development. By leveraging this knowledge, we can enhance in vitro fertilization (IVF) protocols, refining ovarian stimulation regimens and culture conditions to improve oocyte quality. This, in turn, has the potential to boost pregnancy rates and outcomes. Further research in this area will contribute to the development of novel interventions that aim to increase the efficacy of preimplantation embryonic development, offering new opportunities for individuals undergoing fertility treatments.",
+      "pubTypes": [
+        "Journal Article",
+        "Review"
+      ],
+      "meshTerms": [
+        "Oocytes",
+        "Humans",
+        "Female",
+        "Embryonic Development",
+        "Animals",
+        "Oogenesis",
+        "Pregnancy",
+        "Fertilization in Vitro",
+        "In Vitro Oocyte Maturation Techniques"
+      ],
+      "year": 2024,
+      "journal": "Int J Mol Sci",
+      "authors": "Baldini GM, Lot D, Malvasi A, Lagan&#xe0; AS, Vimercati A, Dellino M",
+      "source": "pubmed",
+      "sources": [
+        "PubMed"
+      ],
+      "grade": "D",
+      "expectedDesignAny": [
+        "Narrative Review"
+      ]
+    },
+    {
+      "pmid": "36210273",
+      "title": "Comparison of embryo implantation potential between time-lapse incubators and standard incubators: a randomized controlled study.",
+      "abstract": "RESEARCH QUESTION: What are the potential clinical benefits of embryo culture and assessment in a time-lapse incubator compared with a standard incubator using static assessment? DESIGN: This large multicentre, single-blinded, randomized controlled study included 1224 participants randomly assigned (1:1) to the time-lapse or standard incubator group. In all patients one or two embryos were transferred on day 3. The primary outcome was the implantation rate in the first embryo transfer cycle. Secondary outcomes included the cumulative implantation rate, live birth rate in the first embryo transfer cycle and cumulative live birth rate. RESULTS: Among 1224 participants recruited, 1182 underwent embryo transfer. The number of successfully implanted embryos in the first transfer cycle was significantly higher in the time-lapse incubator group (time-lapse group: 52.35%, standard incubator group: 47.11%, P&#x202f;=&#x202f;0.014). The implantation rate in the first embryo transfer cycle was still significantly higher in the time-lapse group than the standard incubator group after adjusting for age, body mass index, medical centre and embryo status (relative risk 1.11, 95% confidence interval 1.02-1.20, P&#x202f;=&#x202f;0.020). However, the cumulative implantation rate, live birth rate in the first embryo transfer cycle and cumulative live birth rate were not statistically different between the groups. CONCLUSIONS: The implantation rate in the first embryo transfer cycle was significantly improved in the time-lapse group, but the effect of the time-lapse system on the cumulative implantation rate or cumulative live birth rate was not significant. The embryo assessment method offered by time-lapse systems rather than an undisturbed environment may play an important role in improving the implantation rate in the first embryo transfer cycle. These results are only applicable to young patients.",
+      "pubTypes": [
+        "Randomized Controlled Trial",
+        "Multicenter Study",
+        "Journal Article"
+      ],
+      "meshTerms": [
+        "Humans",
+        "Pregnancy",
+        "Female",
+        "Embryo Culture Techniques",
+        "Time-Lapse Imaging",
+        "Incubators",
+        "Embryo Implantation",
+        "Embryo Transfer",
+        "Pregnancy Rate",
+        "Live Birth",
+        "Fertilization in Vitro"
+      ],
+      "year": 2022,
+      "journal": "Reprod Biomed Online",
+      "authors": "Zhang XD, Zhang Q, Han W, Liu WW, Shen XL, Yao GD",
+      "source": "pubmed",
+      "sources": [
+        "PubMed"
+      ],
+      "grade": "D",
+      "expectedDesignAny": [
+        "Randomized Controlled Trial"
+      ]
+    },
+    {
+      "pmid": "39033010",
+      "title": "Clinical effectiveness and safety of time-lapse imaging systems for embryo incubation and selection in in-vitro fertilisation treatment (TILT): a multicentre, three-parallel-group, double-blind, randomised controlled trial.",
+      "abstract": "BACKGROUND: Time-lapse imaging systems for embryo incubation and selection might improve outcomes of in-vitro fertilisation (IVF) and intracytoplasmic sperm injection (ICSI) treatment due to undisturbed embryo culture conditions, improved embryo selection, or both. However, the benefit remains uncertain. We aimed to evaluate the effectiveness of time-lapse imaging systems providing undisturbed culture and embryo selection, and time-lapse imaging systems providing only undisturbed culture, and compared each with standard care without time-lapse imaging. METHODS: We conducted a multicentre, three-parallel-group, double-blind, randomised controlled trial in participants undergoing IVF or ICSI at seven IVF centres in the UK and Hong Kong. Embryologists randomly assigned participants using a web-based system, stratified by clinic in a 1:1:1 ratio to the time-lapse imaging system for undisturbed culture and embryo selection (time-lapse imaging group), time-lapse imaging system for undisturbed culture alone (undisturbed culture group), and standard care without time-lapse imaging (control group). Women were required to be aged 18-42 years and men (ie, their partners) 18 years or older. Couples had to be receiving their first, second, or third IVF or ICSI treatment and could not participate if using donor gametes. Participants and trial staff were masked to group assignment, embryologists were not. The primary outcome was live birth. We performed analyses using the intention-to-treat principle and reported the main analysis in participants with primary outcome data available (full analysis set). The trial is registered on the International Trials Registry (ISRCTN17792989) and is now closed. FINDINGS: 1575 participants were randomly assigned to treatment groups (525 participants per group) between June 21, 2018, and Sept 30, 2022. The live birth rates were 33&#xb7;7% (175/520) in the time-lapse imaging group, 36&#xb7;6% (189/516) in the undisturbed culture group, and 33&#xb7;0% (172/522) in the standard care group. The adjusted odds ratio was 1&#xb7;04 (97&#xb7;5% CI 0&#xb7;73 to 1&#xb7;47) for time-lapse imaging arm versus control and 1&#xb7;20 (0&#xb7;85 to 1&#xb7;70) for undisturbed culture versus control. The risk reduction for the absolute difference was 0&#xb7;7 percentage points (97&#xb7;5% CI -5&#xb7;85 to 7&#xb7;25) between the time-lapse imaging and standard care groups and 3&#xb7;6 percentage points (-3&#xb7;02 to 10&#xb7;22) between the undisturbed culture and standard care groups. 79 serious adverse events unrelated to the trial were reported (n=28 in time-lapse imaging, n=27 in undisturbed culture, and n=24 in standard care). INTERPRETATION: In women undergoing IVF or ICSI treatment, the use of time-lapse imaging systems for embryo culture and selection does not significantly increase the odds of live birth compared with standard care without time-lapse imaging. FUNDING: Barts Charity, Pharmasure Pharmaceuticals, Hong Kong OG Trust Fund, Hong Kong Health and Medical Research Fund, Hong Kong Matching Fund.",
+      "pubTypes": [
+        "Journal Article",
+        "Multicenter Study",
+        "Randomized Controlled Trial",
+        "Research Support, Non-U.S. Gov't"
+      ],
+      "meshTerms": [
+        "Humans",
+        "Female",
+        "Time-Lapse Imaging",
+        "Double-Blind Method",
+        "Fertilization in Vitro",
+        "Adult",
+        "Pregnancy",
+        "Embryo Culture Techniques",
+        "Sperm Injections, Intracytoplasmic",
+        "Pregnancy Rate",
+        "Embryo Transfer",
+        "Treatment Outcome"
+      ],
+      "year": 2024,
+      "journal": "Lancet",
+      "authors": "Bhide P, Chan DYL, Lanz D, Alqawasmeh O, Barry E, Baxter D",
+      "source": "pubmed",
+      "sources": [
+        "PubMed"
+      ],
+      "grade": "D",
+      "expectedDesignAny": [
+        "Randomized Controlled Trial"
+      ]
+    },
+    {
+      "pmid": "38838673",
+      "title": "Coordination between endoderm progression and mouse gastruloid elongation controls endodermal morphotype choice.",
+      "abstract": "Embryonic development is highly robust. Morphogenetic variability between embryos (under ideal conditions) is largely quantitative. This robustness stands in contrast to in&#xa0;vitro embryo-like models, which, like most organoids, can display a high degree of tissue morphogenetic variability. The source of this difference is not fully understood. We use the mouse gastruloid model to study the morphogenetic progression of definitive endoderm (DE) and its divergence. We first catalog the different morphologies and characterize their statistics. We then learn predictive models for DE morphotype based on earlier expression and morphology measurements. Finally, we analyze these models to identify key drivers of morphotype variability and devise gastruloid-specific and global interventions that can lower this variability and steer morphotype choice. In the process, we identify two types of coordination lacking in the in&#xa0;vitro model but required for robust gut-tube formation. This approach can help improve the quality and usability of 3D embryo-like models.",
+      "pubTypes": [
+        "Journal Article",
+        "Research Support, Non-U.S. Gov't"
+      ],
+      "meshTerms": [
+        "Animals",
+        "Endoderm",
+        "Mice",
+        "Organoids",
+        "Morphogenesis",
+        "Embryonic Development",
+        "Embryo, Mammalian",
+        "Gene Expression Regulation, Developmental",
+        "Gastrula"
+      ],
+      "year": 2024,
+      "journal": "Dev Cell",
+      "authors": "Farag N, Sacharen C, Avni L, Nachman I",
+      "source": "pubmed",
+      "sources": [
+        "PubMed"
+      ],
+      "grade": "D",
+      "expectedDesignAny": [
+        "Observational Study"
+      ]
+    },
+    {
+      "pmid": "42635922",
+      "title": "Clinically recognized sepsis in older adults admitted to medical wards: patient characteristics and hospital outcomes from the REPOSI register.",
+      "abstract": "Older adults admitted to internal medicine wards represent a growing population at high risk of sepsis, characterized by frailty, multimorbidity, functional impairment and reduced physiological reserve. While sepsis outcomes have been extensively studied in intensive care settings, less is known about prognostic determinants in non-ICU wards. Using data from the Italian REPOSI registry (2009-2023), we analyzed patients aged &#x2265;65 years hospitalized in internal medicine and geriatric wards. Clinically recognized sepsis was identified through documented clinical diagnoses and corresponding ICD-9 codes.&#xa0;Latent Class Analysis (LCA) was used to explore multimorbidity patterns within the sepsis cohort. The primary aim was to evaluate factors associated with in-hospital mortality in older adults with sepsis. Secondary analyses compared baseline characteristics between septic and non-septic cases, assessed in-hospital mortality determinants according to sepsis onset setting (community- vs hospital-acquired), and explored factors associated with prolonged length of stay (LOS) in community-acquired sepsis. Additional descriptive analyses evaluated geographic distribution, infection sources and treatment patterns. Among 8880 patients, 504 (5.7%) had clinically recognized sepsis; more than half were hospital-acquired. In-hospital mortality was high (23.8%) and markedly higher in hospital-acquired sepsis. Two distinct multimorbidity patterns emerged: an oncologic-hepatologic profile and a diffuse chronic multimorbidity profile characterized by cardio-renal-metabolic, respiratory, and neuropsychiatric conditions. In community-acquired sepsis, the chronic multimorbidity profile was independently associated with increased mortality, whereas this association was not observed in hospital-acquired sepsis. Across the cohort, advanced age, functional dependence and hypoalbuminemia emerged as key factors independently associated with in-hospital mortality. Exploratory LOS analyses in community-acquired sepsis showed a modest association between prolonged hospitalization and higher anticholinergic burden. Additional descriptive analyses showed that lower respiratory tract infections were the most frequent source of both community- and hospital-acquired sepsis, while hospital-acquired cases showed greater heterogeneity of infectious sources and treatment patterns. In internal medicine wards, clinically recognized sepsis in older adults may reflect underlying clinical vulnerability rather than an isolated acute event. Multimorbidity patterns and geriatric-related clinical dimensions appear to influence outcomes, particularly in community-acquired sepsis. Integrating multimorbidity, nutritional and functional assessments into sepsis evaluation may improve risk stratification and support more personalized management in older hospitalized patients.",
+      "pubTypes": [
+        "Journal Article"
+      ],
+      "meshTerms": [
+        "Humans",
+        "Aged",
+        "Male",
+        "Sepsis",
+        "Female",
+        "Registries",
+        "Italy",
+        "Aged, 80 and over",
+        "Hospital Mortality",
+        "Hospitalization",
+        "Multimorbidity",
+        "Risk Factors",
+        "Patients' Rooms"
+      ],
+      "year": 2026,
+      "journal": "Intern Emerg Med",
+      "authors": "Sircana MC, Caturano A, Tettamanti M, Ratti S, Ronchetti C, Nobili A",
+      "source": "pubmed",
+      "sources": [
+        "PubMed"
+      ],
+      "grade": "E",
+      "expectedDesignAny": [
+        "Cohort Study",
+        "Observational Study",
+        "Retrospective Cohort Study"
+      ]
+    },
+    {
+      "pmid": "40418571",
+      "title": "Supervised Machine Learning Models for Predicting Sepsis-Associated Liver Injury in Patients With Sepsis: Development and Validation Study Based on a Multicenter Cohort Study.",
+      "abstract": "BACKGROUND: Sepsis-associated liver injury (SALI) is a severe complication of sepsis that contributes to increased mortality and morbidity. Early identification of SALI can improve patient outcomes; however, sepsis heterogeneity makes timely diagnosis challenging. Traditional diagnostic tools are often limited, and machine learning techniques offer promising solutions for predicting adverse outcomes in patients with sepsis. OBJECTIVE: This study aims to develop an explainable machine learning model, incorporating stacking techniques, to predict the occurrence of liver injury in patients with sepsis and provide decision support for early intervention and personalized treatment strategies. METHODS: This retrospective multicenter cohort study adhered to the TRIPOD+AI (Transparent Reporting of a Multivariable Prediction Model for Individual Prognosis or Diagnosis, Extended for Artificial Intelligence) guidelines. Data from 8834 patients with sepsis in the Medical Information Mart for Intensive Care IV (MIMIC-IV) database were used for training and internal validation, while data from 4236 patients in the eICU-Collaborative Research Database (eICU-CRD) database were used for external validation. SALI was defined as an international normalized ratio &gt;1.5 and total bilirubin &gt;2 mg/dL within 1 week of intensive care unit admission. Nine machine learning models-decision tree, random forest (RF), extreme gradient boosting (XGBoost), light gradient boosting machine (LightGBM), support vector machine, elastic net, logistic regression, multilayer perceptron, and k-nearest neighbors-were trained. A stacking ensemble model, using LightGBM, XGBoost, and RF as base learners and Lasso regression as the meta-model, was optimized via 10-fold cross-validation. Hyperparameters were tuned using grid search and Bayesian optimization. Model performance was evaluated using accuracy, balanced accuracy, Brier score, detection prevalence, F1-score, Jaccard index, &#x3ba; coefficient, Matthews correlation coefficient, negative predictive value, positive predictive value, precision, recall, area under the receiver operating characteristic curve (ROC-AUC), precision-recall AUC, and decision curve analysis. Shapley additive explanations (SHAP) values were used to quantify feature importance. RESULTS: In the training set, LightGBM, XGBoost, and RF demonstrated the best performance among all models, with ROC-AUCs of 0.9977, 0.9311, and 0.9847, respectively. These models exhibited minimal variance in cross-validation, with tightly clustered ROC-AUC and precision-recall area under the curve distributions. In the internal validation set, LightGBM (ROC-AUC 0.8401) and XGBoost (ROC-AUC 0.8403) outperformed all other models, while RF achieved an ROC-AUC of 0.8193. In the external validation set, LightGBM (ROC-AUC 0.7077), XGBoost (ROC-AUC 0.7169), and RF (ROC-AUC 0.7081) maintained strong performance, although with slight decreases in ROC-AUC compared with the training set. The stacking model achieved ROC-AUCs of 0.995, 0.838, and 0.721 in the training, internal validation, and external validation sets, respectively. Key predictors-total bilirubin, lactate, prothrombin time, and mechanical ventilation status-were consistently identified across models, with SHAP analysis highlighting their significant contributions to the model's predictions. CONCLUSIONS: The stacking ensemble model developed in this study yields accurate and robust predictions of SALI in patients with sepsis, demonstrating potential clinical utility for early intervention and personalized treatment strategies.",
+      "pubTypes": [
+        "Journal Article",
+        "Multicenter Study",
+        "Validation Study",
+        "Research Support, Non-U.S. Gov't"
+      ],
+      "meshTerms": [
+        "Humans",
+        "Sepsis",
+        "Retrospective Studies",
+        "Female",
+        "Male",
+        "Middle Aged",
+        "Cohort Studies",
+        "Supervised Machine Learning",
+        "Aged",
+        "Liver Diseases",
+        "Machine Learning",
+        "Prognosis"
+      ],
+      "year": 2025,
+      "journal": "J Med Internet Res",
+      "authors": "Lei J, Zhai J, Zhang Y, Qi J, Sun C",
+      "source": "pubmed",
+      "sources": [
+        "PubMed"
+      ],
+      "grade": "E",
+      "expectedDesignAny": [
+        "Retrospective Cohort Study",
+        "Prediction Model Study",
+        "Validation Study"
+      ]
+    },
+    {
+      "pmid": "31965266",
+      "title": "Machine learning for the prediction of sepsis: a systematic review and meta-analysis of diagnostic test accuracy.",
+      "abstract": "PURPOSE: Early clinical recognition of sepsis can be challenging. With the advancement of machine learning, promising real-time models to predict sepsis have emerged. We assessed their performance by carrying out a systematic review and meta-analysis. METHODS: A systematic search was performed in PubMed, Embase.com and Scopus. Studies targeting sepsis, severe sepsis or septic shock in any hospital setting were eligible for inclusion. The index test was any supervised machine learning model for real-time prediction of these conditions. Quality of evidence was assessed using the Grading of Recommendations Assessment, Development and Evaluation (GRADE) methodology, with a tailored Quality Assessment of Diagnostic Accuracy Studies (QUADAS-2) checklist to evaluate risk of bias. Models with a reported area under the curve of the receiver operating characteristic (AUROC) metric were meta-analyzed to identify strongest contributors to model performance. RESULTS: After screening, a total of 28 papers were eligible for synthesis, from which 130 models were extracted. The majority of papers were developed in the intensive care unit (ICU, n&#x2009;=&#x2009;15; 54%), followed by hospital wards (n&#x2009;=&#x2009;7; 25%), the emergency department (ED, n&#x2009;=&#x2009;4; 14%) and all of these settings (n&#x2009;=&#x2009;2; 7%). For the prediction of sepsis, diagnostic test accuracy assessed by the AUROC ranged from 0.68-0.99 in the ICU, to 0.96-0.98 in-hospital and 0.87 to 0.97 in the ED. Varying sepsis definitions limit pooling of the performance across studies. Only three papers clinically implemented models with mixed results. In the multivariate analysis, temperature, lab values, and model type contributed most to model performance. CONCLUSION: This systematic review and meta-analysis show that on retrospective data, individual machine learning models can accurately predict sepsis onset ahead of time. Although they present alternatives to traditional scoring systems, between-study heterogeneity limits the assessment of pooled results. Systematic reporting and clinical implementation studies are needed to bridge the gap between bytes and bedside.",
+      "pubTypes": [
+        "Journal Article",
+        "Meta-Analysis",
+        "Systematic Review"
+      ],
+      "meshTerms": [
+        "Diagnostic Tests, Routine",
+        "Humans",
+        "Machine Learning",
+        "Retrospective Studies",
+        "Sepsis",
+        "Shock, Septic"
+      ],
+      "year": 2020,
+      "journal": "Intensive Care Med",
+      "authors": "Fleuren LM, Klausch TLT, Zwager CL, Schoonmade LJ, Guo T, Roggeveen LF",
+      "source": "pubmed",
+      "sources": [
+        "PubMed"
+      ],
+      "grade": "E",
+      "expectedDesignAny": [
+        "Systematic Review and Meta-Analysis",
+        "Systematic Review"
+      ]
+    },
+    {
+      "pmid": "38725059",
+      "title": "Association between the stress hyperglycemia ratio and 28-day all-cause mortality in critically ill patients with sepsis: a retrospective cohort study and predictive model establishment based on machine learning.",
+      "abstract": "BACKGROUND: Sepsis is a severe form of systemic inflammatory response syndrome that is caused by infection. Sepsis is characterized by a marked state of stress, which manifests as nonspecific physiological and metabolic changes in response to the disease. Previous studies have indicated that the stress hyperglycemia ratio (SHR) can serve as a reliable predictor of adverse outcomes in various cardiovascular and cerebrovascular diseases. However, there is limited research on the relationship between the SHR and adverse outcomes in patients with infectious diseases, particularly in critically ill patients with sepsis. Therefore, this study aimed to explore the association between the SHR and adverse outcomes in critically ill patients with sepsis. METHODS: Clinical data from 2312 critically ill patients with sepsis were extracted from the MIMIC-IV (2.2) database. Based on the quartiles of the SHR, the study population was divided into four groups. The primary outcome was 28-day all-cause mortality, and the secondary outcome was in-hospital mortality. The relationship between the SHR and adverse outcomes was explored using restricted cubic splines, Cox proportional hazard regression, and Kaplan&#x2012;Meier curves. The predictive ability of the SHR was assessed using the Boruta algorithm, and a prediction model was established using machine learning algorithms. RESULTS: Data from 2312 patients who were diagnosed with sepsis were analyzed. Restricted cubic splines demonstrated a \"U-shaped\" association between the SHR and survival rate, indicating that an increase in the SHR is related to an increased risk of adverse events. A higher SHR was significantly associated with an increased risk of 28-day mortality and in-hospital mortality in patients with sepsis (HR&#x2009;&gt;&#x2009;1, P&#x2009;&lt;&#x2009;0.05) compared to a lower SHR. Boruta feature selection showed that SHR had a higher Z score, and the model built using the rsf algorithm showed the best performance (AUC&#x2009;=&#x2009;0.8322). CONCLUSION: The SHR exhibited a U-shaped relationship with 28-day all-cause mortality and in-hospital mortality in critically ill patients with sepsis. A high SHR is significantly correlated with an increased risk of adverse events, thus indicating that is a potential predictor of adverse outcomes in patients with sepsis.",
+      "pubTypes": [
+        "Journal Article",
+        "Research Support, Non-U.S. Gov't"
+      ],
+      "meshTerms": [
+        "Humans",
+        "Sepsis",
+        "Male",
+        "Female",
+        "Critical Illness",
+        "Middle Aged",
+        "Retrospective Studies",
+        "Aged",
+        "Hospital Mortality",
+        "Machine Learning",
+        "Risk Assessment",
+        "Predictive Value of Tests",
+        "Time Factors",
+        "Risk Factors",
+        "Prognosis",
+        "Hyperglycemia",
+        "Blood Glucose",
+        "Databases, Factual",
+        "Cause of Death",
+        "Biomarkers",
+        "Decision Support Techniques",
+        "China"
+      ],
+      "year": 2024,
+      "journal": "Cardiovasc Diabetol",
+      "authors": "Yan F, Chen X, Quan X, Wang L, Wei X, Zhu J",
+      "source": "pubmed",
+      "sources": [
+        "PubMed"
+      ],
+      "grade": "E",
+      "expectedDesignAny": [
+        "Retrospective Cohort Study",
+        "Cohort Study"
+      ]
+    },
+    {
+      "pmid": "43091156",
+      "title": "Artificial Intelligence Across the Scoliosis Surgical Pathway: A Structured Narrative Review of Preoperative Planning, Instrumentation Support, and Postoperative Assessment.",
+      "abstract": "Background/Objectives: Artificial intelligence (AI) is increasingly investigated in scoliosis surgery, but its clinical readiness varies across applications. This structured narrative review examines AI applications across preoperative planning, intraoperative support, and postoperative assessment, focusing on methodological limitations, validation, and clinical utility. Methods: English-language publications were identified iteratively through PubMed and reference-list screening during approximately one year of manuscript preparation. The adopted publication window was 1 January 2022, to 27 August 2026. A.F. and R.K. selected and reviewed the literature. Twenty-two distinct primary studies were organized by clinical task and synthesized narratively. Qualitative appraisal was informed by PROBAST + AI, QUADAS-2, ROBINS-I, CLAIM, and relevant reporting guidelines; formal tool-based risk-of-bias ratings and quantitative pooling were not undertaken. PRISMA-ScR was not applied because this work was designed as a structured narrative review. Results: Preoperative applications included fusion-level selection, prediction of postoperative alignment, and risk stratification. Specialized systems demonstrated promising performance, including external validation, whereas general-purpose multimodal language models showed inconsistent agreement with expert surgical decisions. Applications informing intraoperative care primarily involved pedicle screw trajectory planning and patient-specific rod geometry rather than real-time adaptive guidance. Postoperative applications encompassed automated alignment measurements, instrumentation classification, implant monitoring, and complication prediction. A multicentre radiographic system achieved a mean absolute error of 2.7&#xb0; for major-curve measurement, while selected growing-rod and vertebral body tethering studies reported measurement errors below 1 mm and 1&#xb0;, respectively. However, evidence was frequently limited by small retrospective cohorts, insufficient external validation, incomplete calibration assessment, and limited evaluation of clinical impact. Mixed adult spinal deformity cohorts provided indirect evidence and were distinguished from scoliosis-specific populations. Conclusions: AI shows promise for automating defined imaging tasks and supporting individualized scoliosis surgical planning and follow-up. Technical accuracy alone does not establish clinical benefit. Prospective multicentre validation, transparent reporting, and evaluation of effects on decisions, complications, reoperations, and patient-reported outcomes are needed before routine implementation.",
+      "pubTypes": [
+        "Journal Article",
+        "Review"
+      ],
+      "meshTerms": [],
+      "year": 2026,
+      "journal": "J Clin Med",
+      "authors": "Kosi&#x144;ska R, Fabijan A, Fabijan R, Kosi&#x144;ska L, Nowos&#x142;awska E, Zakrzewski K",
+      "source": "pubmed",
+      "sources": [
+        "PubMed"
+      ],
+      "grade": "E",
+      "expectedDesignAny": [
+        "Narrative Review"
+      ]
+    },
+    {
+      "pmid": "39165405",
+      "title": "Integrating musculoskeletal simulation and machine learning: a hybrid approach for personalized ankle-foot exoskeleton assistance strategies.",
+      "abstract": "Introduction: Lower limb exoskeletons have shown considerable potential in assisting human walking, particularly by reducing metabolic cost (MC), leading to a surge of interest in this field in recent years. However, owing to significant individual differences and the uncertainty of movements, challenges still exist in the personalized design and control of exoskeletons in human-robot interactions. Methods: In this study, we propose a hybrid data-driven approach that integrates musculoskeletal simulation with machine learning technology to customize personalized assistance strategies efficiently and adaptively for ankle-foot exoskeletons. First, optimal assistance strategies that can theoretically minimize MC, were derived from forward muscle-driven simulations on an open-source dataset. Then, a neural network was utilized to explore the relationships among different individuals, movements, and optimal strategies, thus developing a predictive model. Results: With respect to transfer learning, our approach exhibited effectiveness and adaptability when faced with new individuals and movements. The simulation results further indicated that our approach successfully reduced the MC of calf muscles by approximately 20% compared to normal walking conditions. Discussion: This hybrid approach offers an alternative for personalizing assistance strategy that may further guide exoskeleton design.",
+      "pubTypes": [
+        "Journal Article"
+      ],
+      "meshTerms": [],
+      "year": 2024,
+      "journal": "Front Bioeng Biotechnol",
+      "authors": "Zhang X, Li S, Ying Z, Shu L, Sugita N",
+      "source": "pubmed",
+      "sources": [
+        "PubMed"
+      ],
+      "grade": "E",
+      "expectedDesignAny": [
+        "Prediction Model Study",
+        "Observational Study"
+      ]
+    },
+    {
+      "pmid": "38487766",
+      "title": "Evaluation of a machine-learning-driven active-passive upper-limb exoskeleton robot: Experimental human-in-the-loop study.",
+      "abstract": "Evaluating exoskeleton actuation methods and designing an effective controller for these exoskeletons are both challenging and time-consuming tasks. This is largely due to the complicated human-robot interactions, the selection of sensors and actuators, electrical/command connection issues, and communication delays. In this research, a test framework for evaluating a new active-passive shoulder exoskeleton was developed, and a surface electromyography (sEMG)-based human-robot cooperative control method was created to execute the wearer's movement intentions. The hierarchical control used sEMG-based intention estimation, mid-level strength regulation, and low-level actuator control. It was then applied to shoulder joint elevation experiments to verify the exoskeleton controller's effectiveness. The active-passive assistance was compared with fully passive and fully active exoskeleton control using the following criteria: (1) post-test survey, (2) load tolerance duration, and (3) computed human torque, power, and metabolic energy expenditure using sEMG signals and inverse dynamic simulation. The experimental outcomes showed that active-passive exoskeletons required less muscular activation torque (50%) from the user and reduced fatigue duration indicators by a factor of 3, compared to fully passive ones.",
+      "pubTypes": [
+        "Journal Article"
+      ],
+      "meshTerms": [],
+      "year": 2023,
+      "journal": "Wearable Technol",
+      "authors": "Nasr A, Hunter J, Dickerson CR, McPhee J",
+      "source": "pubmed",
+      "sources": [
+        "PubMed"
+      ],
+      "grade": "E",
+      "expectedDesignAny": [
+        "Observational Study"
+      ]
+    },
+    {
+      "pmid": "36176138",
+      "title": "Stair Recognition for Robotic Exoskeleton Control using Computer Vision and Deep Learning.",
+      "abstract": "Computer vision can be used in robotic exoskeleton control to improve transitions between different locomotion modes through the prediction of future environmental states. Here we present the development of a large-scale automated stair recognition system powered by convolutional neural networks to recognize indoor and outdoor real-world stair environments. Building on the ExoNet database- the largest and most diverse open-source dataset of wearable camera images of walking environments-we designed a new computer vision dataset, called StairNet, specifically for stair recognition with over 515,000 images. We then developed and optimized an efficient deep learning model for automatic feature engineering and image classification. Our system was able to accurately predict complex stair environments with 98.4% classification accuracy. These promising results present an opportunity to increase the autonomy and safety of human-exoskeleton locomotion for real-world community mobility. Future work will explore the mobile deployment of our automated stair recognition system for onboard real-time inference.",
+      "pubTypes": [
+        "Journal Article",
+        "Research Support, Non-U.S. Gov't"
+      ],
+      "meshTerms": [
+        "Computers",
+        "Deep Learning",
+        "Exoskeleton Device",
+        "Humans",
+        "Neural Networks, Computer",
+        "Walking"
+      ],
+      "year": 2022,
+      "journal": "IEEE Int Conf Rehabil Robot",
+      "authors": "Kurbis AG, Laschowski B, Mihailidis A",
+      "source": "pubmed",
+      "sources": [
+        "PubMed"
+      ],
+      "grade": "E",
+      "expectedDesignAny": [
+        "Observational Study"
+      ]
+    }
+  ]
+}

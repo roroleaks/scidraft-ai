@@ -1,0 +1,611 @@
+{
+  "topic": "Are current AI models ready to predict IVF outcomes?",
+  "papers": [
+    {
+      "idx": 1,
+      "title": "AI prediction models based on time-lapse imaging for good embryos with implantation potential and euploidy",
+      "pmid": "41714799",
+      "doi": "10.1038/s41598-026-40917-5",
+      "sources": [
+        "Europe PMC"
+      ],
+      "journal": "Scientific reports",
+      "volume": "16",
+      "pages": "9864",
+      "year": 2025,
+      "pubTypes": [
+        "Journal Article"
+      ],
+      "meshTerms": [],
+      "abstract": "AI prediction models based on time-lapse imaging for good embryos with implantation potential and euploidy."
+    },
+    {
+      "idx": 2,
+      "title": "Machine learning-based prediction of IVF/ICSI outcomes in male factor infertility highlighting couple-level BMI",
+      "pmid": "41743552",
+      "doi": "10.3389/fendo.2026.1772106",
+      "sources": [
+        "PubMed",
+        "Crossref"
+      ],
+      "journal": "Frontiers in endocrinology",
+      "volume": "17",
+      "pages": "1772106",
+      "year": 2025,
+      "pubTypes": [
+        "Journal Article"
+      ],
+      "meshTerms": [],
+      "abstract": "Machine learning-based prediction of IVF/ICSI outcomes in male factor infertility highlighting couple-level BMI."
+    },
+    {
+      "idx": 3,
+      "title": "Pregnancy AI: Development and Internal Validation of an Artificial Intelligence Tool to Predict Live Births in ICSI and IVF Cycles Using Clinical Features and Embryo Images",
+      "pmid": "41752764",
+      "doi": "10.3390/medicina62020364",
+      "sources": [
+        "Europe PMC",
+        "Crossref"
+      ],
+      "journal": "Medicina (Kaunas, Lithuania)",
+      "volume": "62",
+      "pages": "364",
+      "year": 2025,
+      "pubTypes": [
+        "Journal Article"
+      ],
+      "meshTerms": [],
+      "abstract": "Pregnancy AI: Development and Internal Validation of an Artificial Intelligence Tool to Predict Live Births in ICSI and IVF Cycles Using Clinical Features and Embryo Images."
+    },
+    {
+      "idx": 4,
+      "title": "Predictive modeling of pregnancy outcomes utilizing multiple machine learning techniques for in vitro fertilization-embryo transfer",
+      "pmid": "40108498",
+      "doi": "10.1186/s12884-025-07433-2",
+      "sources": [
+        "Europe PMC"
+      ],
+      "journal": "BMC pregnancy and childbirth",
+      "volume": "25",
+      "pages": "316",
+      "year": 2025,
+      "pubTypes": [
+        "Journal Article"
+      ],
+      "meshTerms": [],
+      "abstract": "Predictive modeling of pregnancy outcomes utilizing multiple machine learning techniques for in vitro fertilization-embryo transfer."
+    },
+    {
+      "idx": 5,
+      "title": "Machine learning center-specific models show improved IVF live birth predictions over US national registry-based model",
+      "pmid": "40246850",
+      "doi": "10.1038/s41467-025-58744-z",
+      "sources": [
+        "Europe PMC"
+      ],
+      "journal": "Nature communications",
+      "volume": "16",
+      "pages": "3661",
+      "year": 2025,
+      "pubTypes": [
+        "Journal Article"
+      ],
+      "meshTerms": [],
+      "abstract": "Machine learning center-specific models show improved IVF live birth predictions over US national registry-based model."
+    },
+    {
+      "idx": 6,
+      "title": "Artificial intelligence in in-vitro fertilization (IVF): A new era of precision and personalization in fertility treatments",
+      "pmid": "39733809",
+      "doi": "10.1016/j.jogoh.2024.102903",
+      "sources": [
+        "PubMed",
+        "OpenAlex"
+      ],
+      "journal": "Journal of gynecology obstetrics and human reproduction",
+      "volume": "54",
+      "pages": "102903",
+      "year": 2025,
+      "pubTypes": [
+        "Journal Article",
+        "Review"
+      ],
+      "meshTerms": [],
+      "abstract": "Artificial intelligence in in-vitro fertilization (IVF): A new era of precision and personalization in fertility treatments."
+    },
+    {
+      "idx": 7,
+      "title": "A review of artificial intelligence applications in in vitro fertilization",
+      "pmid": "39400647",
+      "doi": "10.1007/s10815-024-03284-6",
+      "sources": [
+        "PubMed",
+        "Europe PMC"
+      ],
+      "journal": "Journal of assisted reproduction and genetics",
+      "volume": "42",
+      "pages": "3-14",
+      "year": 2025,
+      "pubTypes": [
+        "Journal Article",
+        "Review"
+      ],
+      "meshTerms": [],
+      "abstract": "A review of artificial intelligence applications in in vitro fertilization."
+    },
+    {
+      "idx": 8,
+      "title": "Artificial intelligence-driven precision treatment of reproductive medicine-related diseases: the optimal protocol choice for IVF-ET",
+      "pmid": "41139020",
+      "doi": "10.1016/j.jare.2025.10.040",
+      "sources": [
+        "Europe PMC"
+      ],
+      "journal": "Journal of advanced research",
+      "volume": "85",
+      "pages": "919-933",
+      "year": 2025,
+      "pubTypes": [
+        "Journal Article"
+      ],
+      "meshTerms": [],
+      "abstract": "Artificial intelligence-driven precision treatment of reproductive medicine-related diseases: the optimal protocol choice for IVF-ET."
+    },
+    {
+      "idx": 9,
+      "title": "Stability and reliability of artificial intelligence models in embryo selection for in vitro fertilization",
+      "pmid": "40876725",
+      "doi": "10.1016/j.fertnstert.2025.08.021",
+      "sources": [
+        "PubMed"
+      ],
+      "journal": "Fertility and sterility",
+      "volume": "125",
+      "pages": "277-286",
+      "year": 2025,
+      "pubTypes": [
+        "Journal Article"
+      ],
+      "meshTerms": [],
+      "abstract": "Stability and reliability of artificial intelligence models in embryo selection for in vitro fertilization."
+    },
+    {
+      "idx": 10,
+      "title": "Investigating artificial intelligence in predicting and evaluating sperm and embryo quality in the in vitro fertilization (IVF): a systematic review",
+      "pmid": "",
+      "doi": "10.1007/s44163-025-00420-8",
+      "sources": [
+        "OpenAlex"
+      ],
+      "journal": "Discover Artificial Intelligence",
+      "volume": "5",
+      "pages": "183",
+      "year": 2025,
+      "pubTypes": [
+        "Journal Article"
+      ],
+      "meshTerms": [],
+      "abstract": "Investigating artificial intelligence in predicting and evaluating sperm and embryo quality in the in vitro fertilization (IVF): a systematic review."
+    },
+    {
+      "idx": 11,
+      "title": "Mathematical Modelling and Explainable Multimodal Deep Learning for ICSI Outcome Prediction in Assisted Reproductive Technology",
+      "pmid": "",
+      "doi": "10.51483/ijaiml.6.9s.2026.1798-1811",
+      "sources": [
+        "Crossref",
+        "OpenAlex"
+      ],
+      "journal": "International Journal of Artificial Intelligence and Machine Learning",
+      "volume": "6",
+      "pages": "1798-1811",
+      "year": 2025,
+      "pubTypes": [
+        "Journal Article"
+      ],
+      "meshTerms": [],
+      "abstract": "Mathematical Modelling and Explainable Multimodal Deep Learning for ICSI Outcome Prediction in Assisted Reproductive Technology."
+    },
+    {
+      "idx": 12,
+      "title": "Predicting clinical pregnancy using clinical features and machine learning algorithms in in vitro fertilization",
+      "pmid": "35675328",
+      "doi": "10.1371/journal.pone.0267554",
+      "sources": [
+        "OpenAlex"
+      ],
+      "journal": "PLoS ONE",
+      "volume": "17",
+      "pages": "e0267554-e0267554",
+      "year": 2025,
+      "pubTypes": [
+        "Journal Article"
+      ],
+      "meshTerms": [],
+      "abstract": "Predicting clinical pregnancy using clinical features and machine learning algorithms in in vitro fertilization."
+    },
+    {
+      "idx": 13,
+      "title": "Artificial intelligence model to predict pregnancy and multiple pregnancy risk following in vitro fertilization-embryo transfer (IVF-ET)",
+      "pmid": "36088053",
+      "doi": "10.1016/j.tjog.2021.11.038",
+      "sources": [
+        "OpenAlex"
+      ],
+      "journal": "Taiwanese Journal of Obstetrics and Gynecology",
+      "volume": "61",
+      "pages": "837-846",
+      "year": 2025,
+      "pubTypes": [
+        "Journal Article"
+      ],
+      "meshTerms": [],
+      "abstract": "Artificial intelligence model to predict pregnancy and multiple pregnancy risk following in vitro fertilization-embryo transfer (IVF-ET)."
+    },
+    {
+      "idx": 14,
+      "title": "Artificial intelligence in human-assisted reproduction: a paradigm shift still in search of clinical impact",
+      "pmid": "41621090",
+      "doi": "10.1097/gco.0000000000001092",
+      "sources": [
+        "PubMed"
+      ],
+      "journal": "Current opinion in obstetrics & gynecology",
+      "volume": "38",
+      "pages": "168-176",
+      "year": 2025,
+      "pubTypes": [
+        "Journal Article",
+        "Review"
+      ],
+      "meshTerms": [],
+      "abstract": "Artificial intelligence in human-assisted reproduction: a paradigm shift still in search of clinical impact."
+    },
+    {
+      "idx": 15,
+      "title": "Deep-learning model for embryo selection using time-lapse imaging of matched high-quality embryos",
+      "pmid": "40750959",
+      "doi": "10.1038/s41598-025-10531-y",
+      "sources": [
+        "Europe PMC"
+      ],
+      "journal": "Scientific reports",
+      "volume": "15",
+      "pages": "28068",
+      "year": 2025,
+      "pubTypes": [
+        "Journal Article"
+      ],
+      "meshTerms": [],
+      "abstract": "Deep-learning model for embryo selection using time-lapse imaging of matched high-quality embryos."
+    },
+    {
+      "idx": 16,
+      "title": "Rethinking embryology dogma",
+      "pmid": "41202946",
+      "doi": "10.1016/j.fertnstert.2025.10.030",
+      "sources": [
+        "PubMed"
+      ],
+      "journal": "Fertility and sterility",
+      "volume": "125",
+      "pages": "2-12",
+      "year": 2026,
+      "pubTypes": [
+        "Journal Article",
+        "Review"
+      ],
+      "meshTerms": [
+        "Humans",
+        "Embryology",
+        "Reproductive Techniques, Assisted",
+        "Embryo Culture Techniques",
+        "Female",
+        "Animals",
+        "Reproducibility of Results",
+        "Pregnancy",
+        "Artificial Intelligence",
+        "Fertilization in Vitro"
+      ],
+      "abstract": "Nearly five decades after the birth of the first in vitro fertilization child, the embryology laboratory still depends largely on manual, experience-driven techniques shaped by earlier technological constraints. Despite remarkable advances in imaging, bioengineering, and computational analysis, many core procedures remain resistant to redesign. This View and Review calls for a fundamental re-evaluation of laboratory dogma, proposing that future progress in assisted reproduction must rest on exploration, measurable process control, reproducibility, and clinical validation. Emerging automation experiments suggest that delicate procedures such as dish preparation, denudation, and micromanipulation may soon be performed with precision equal to or exceeding that of skilled human operators. Yet feasibility alone does not guarantee benefit; rigorous noninferiority and safety studies are essential. Likewise, static embryo culture, once justified by its simplicity, should be re-examined, considering continuous monitoring, dynamic perfusion, and adaptive control of oxygen, pH, and nutrient composition. These refinements may approximate but not replicate in vivo physiology, offering diverse routes to improve stability and reduce interlaboratory variability. The most rapidly advancing frontier is embryo selection. Traditional morphology and time-lapse assessment are being augmented by high-resolution imaging, metabolic and proteomic profiling, and both invasive and noninvasive genetic testing. Artificial intelligence provides a framework for integrating these data modalities and supporting consistent advice-based evaluation. Its value lies not only in potential superiority to expert judgment, but also in its ability to emulate expertise, accelerate training, and strengthen the reliability of dynamic, forward-looking laboratories. Together, these developments signal a gradual shift from tradition-based practice toward a scientifically engineered system of assisted reproduction. Through the integration of automation replacing or imitating gamete and embryo pipetting, adaptive culture, comprehensive embryo assessment, and validated artificial intelligence tools, the modern in vitro fertilization laboratory may achieve more predictable outcomes, shorten learning curves, and expand access to effective treatment worldwide."
+    },
+    {
+      "idx": 17,
+      "title": "Clinical applications of digital twin technology in In Vitro Fertilisation",
+      "pmid": "42361654",
+      "doi": "10.1016/j.jogoh.2026.103235",
+      "sources": [
+        "PubMed"
+      ],
+      "journal": "Journal of gynecology obstetrics and human reproduction",
+      "volume": "55",
+      "pages": "103235",
+      "year": 2026,
+      "pubTypes": [
+        "Journal Article",
+        "Review"
+      ],
+      "meshTerms": [
+        "Female",
+        "Humans",
+        "Pregnancy",
+        "Artificial Intelligence",
+        "Fertilization in Vitro"
+      ],
+      "abstract": "BACKGROUND: Digital twin technology, originating from aerospace and manufacturing industries, has emerged as a transformative tool in healthcare. In vitro fertilisation (IVF) faces persistent challenges including suboptimal embryo selection, unpredictable treatment outcomes, and limited personalisation of protocols. Despite advances in assisted reproductive technology, existing literature exhibits fragmentation: artificial intelligence applications in embryo selection, ovarian stimulation, and endometrial assessment have been developed independently without systematic integration into comprehensive treatment frameworks. Digital twin technology offers unprecedented opportunities to create virtual replicas of biological systems, enabling real-time monitoring, predictive modelling, and personalised treatment strategies. AIM: This narrative review aims to critically examine the current applications of digital twin technology in IVF, evaluate its potential benefits and limitations, synthesize existing evidence into an integrative conceptual model, and identify future directions for implementation in reproductive medicine. METHOD: A comprehensive narrative review was conducted using PubMed, Scopus, Web of Science, and IEEE Xplore databases. A narrative review approach was selected over systematic review to accommodate the heterogeneity of evidence types in this emerging field, including theoretical frameworks, simulation studies, and proof-of-concept implementations that would be excluded from systematic reviews. Search terms included \"digital twin,\" \"IVF,\" \"in vitro fertilisation,\" \"assisted reproductive technology,\" \"embryo selection,\" and \"predictive modelling.\" Studies published between 2015 and 2025 were included, focusing on original research articles, systematic reviews, and proof-of-concept studies describing digital twin applications in reproductive medicine. RESULTS: Digital twin technology in IVF demonstrates significant potential across multiple domains including embryo development simulation, ovarian response prediction, endometrial receptivity modelling, and personalised stimulation protocols. Current applications integrate artificial intelligence, machine learning algorithms, time-lapse imaging, and omics data to create comprehensive virtual models. Early evidence suggests improvements in embryo selection accuracy, ovarian response prediction, and treatment protocol optimization, though large-scale randomized controlled trials remain limited. Implementation challenges include data integration complexity, computational requirements, regulatory considerations, and validation requirements. CONCLUSION: Digital twin technology represents a paradigm shift in IVF practice, offering personalised, predictive, and precision medicine approaches. This review synthesizes existing evidence to propose an integrative conceptual model for digital twin implementation across the IVF treatment spectrum, identifies critical knowledge gaps, and establishes research priorities to advance clinical translation. Despite current limitations, continued advancement promises improved success rates and patient outcomes."
+    },
+    {
+      "idx": 18,
+      "title": "Genome-coverage single-cell histone modifications for embryo lineage tracing",
+      "pmid": "40011786",
+      "doi": "10.1038/s41586-025-08656-1",
+      "sources": [
+        "PubMed"
+      ],
+      "journal": "Nature",
+      "volume": "640",
+      "pages": "828-839",
+      "year": 2025,
+      "pubTypes": [
+        "Journal Article",
+        "Research Support, Non-U.S. Gov't"
+      ],
+      "meshTerms": [
+        "Animals",
+        "Female",
+        "Male",
+        "Mice",
+        "Blastocyst",
+        "Cell Lineage",
+        "Chromatin",
+        "DNA Transposable Elements",
+        "Embryo, Mammalian",
+        "Embryonic Development",
+        "Epigenesis, Genetic",
+        "Epigenomics",
+        "Gene Expression Regulation, Developmental",
+        "Gene Regulatory Networks",
+        "Genome",
+        "Histone Code",
+        "Histones",
+        "Machine Learning",
+        "Mouse Embryonic Stem Cells",
+        "Single-Cell Analysis",
+        "Totipotent Stem Cells",
+        "Transcription Factors",
+        "Zygote",
+        "Mice, Inbred C57BL"
+      ],
+      "abstract": "Substantial epigenetic resetting during early embryo development from fertilization to blastocyst formation ensures zygotic genome activation and leads to progressive cellular heterogeneities 1-3 . Mapping single-cell epigenomic profiles of core histone modifications that cover each individual cell is a fundamental goal in developmental biology. Here we develop target chromatin indexing and tagmentation (TACIT), a method that enabled genome-coverage single-cell profiling of seven histone modifications across mouse early embryos. We integrated these single-cell histone modifications with single-cell RNA sequencing data to chart a single-cell resolution epigenetic landscape. Multimodal chromatin-state annotations showed that the onset of zygotic genome activation at the early two-cell stage already primes heterogeneities in totipotency. We used machine learning to identify totipotency gene regulatory networks, including stage-specific transposable elements and putative transcription factors. CRISPR activation of a combination of these identified transcription factors induced totipotency activation in mouse embryonic stem cells. Together with single-cell co-profiles of multiple histone modifications, we developed a model that predicts the earliest cell branching towards the inner cell mass and the trophectoderm in latent multimodal space and identifies regulatory elements and previously unknown lineage-specifying transcription factors. Our work provides insights into single-cell epigenetic reprogramming, multimodal regulation of cellular lineages and cell-fate priming during mouse pre-implantation development."
+    },
+    {
+      "idx": 19,
+      "title": "Leveraging artificial intelligence and machine learning in assisted reproductive technology",
+      "pmid": "",
+      "doi": "10.25259/jrhm_21_2025",
+      "sources": [
+        "Crossref",
+        "OpenAlex"
+      ],
+      "journal": "Journal of Reproductive Healthcare and Medicine",
+      "volume": "6",
+      "pages": "21",
+      "year": 2025,
+      "pubTypes": [
+        "Journal Article"
+      ],
+      "meshTerms": [],
+      "abstract": "Leveraging artificial intelligence and machine learning in assisted reproductive technology."
+    },
+    {
+      "idx": 20,
+      "title": "Applications of artificial intelligence and machine learning in assisted reproductive technology: Focus on In Vitro fertilization (IVF) and intracytoplasmic sperm injection (ICSI)",
+      "pmid": "42470970",
+      "doi": "10.1016/j.tice.2026.103777",
+      "sources": [
+        "PubMed",
+        "Crossref",
+        "OpenAlex"
+      ],
+      "journal": "Tissue & cell",
+      "volume": "104",
+      "pages": "103777",
+      "year": 2026,
+      "pubTypes": [
+        "Journal Article",
+        "Review"
+      ],
+      "meshTerms": [],
+      "abstract": "In vitro fertilization (IVF) and intracytoplasmic sperm injection (ICSI) are two medical treatments intended to treat infertility that are included in the category of assisted reproductive technology (ART). In view of the growing incidence of infertility and the psychological and financial costs of treatment, the combination of artificial intelligence (AI) and machine learning (ML) with assisted reproductive technologies (ART) seeks to enhance results and accessibility. The present study reviews the most current research employing AI and ML algorithms to improve ART-related procedures, including IVF and ICSI, with the objective of increasing fertilization process success rates. Numerous AI and ML techniques, including random forests, support vector machine (SVM), extreme gradient boosting (XGBoost), and convolutional neural networks (CNNs), are used in the literature to optimize treatment results and predict embryo evaluation and assessment. Significant progress has been made in AI and ML applications in ART, according to the research. AI-enhanced preimplantation genetic testing (PGT) has been shown to increase euploidy rates and pregnancy outcomes. When it comes to predicting clinical pregnancy rates and embryo viability, predictive algorithms have proven to be fairly precise. Maternal age and certain embryo features were key determinants of favorable outcomes. Additionally, the study brought to light ethical questions about genetic testing procedures, especially in light of cultural and religious beliefs. By increasing prediction accuracy and streamlining treatment regimens, the combination of AI and ML technologies is redefining ART and boosting patient outcomes. Further research should focus on resolving the ethical issues surrounding genetic testing and verifying these prediction models in larger and broader cohorts. In addition, the efficiency and accessibility of infertility therapies may be enhanced by optimizing clinical procedures and introducing real-time quality assurance in ART laboratories."
+    },
+    {
+      "idx": 21,
+      "title": "Omics and Artificial Intelligence to Improve In Vitro Fertilization (IVF) Success: A Proposed Protocol",
+      "pmid": "33919350",
+      "doi": "10.3390/diagnostics11050743",
+      "sources": [
+        "OpenAlex"
+      ],
+      "journal": "Diagnostics",
+      "volume": "11",
+      "pages": "743-743",
+      "year": 2025,
+      "pubTypes": [
+        "Journal Article"
+      ],
+      "meshTerms": [],
+      "abstract": "Omics and Artificial Intelligence to Improve In Vitro Fertilization (IVF) Success: A Proposed Protocol."
+    },
+    {
+      "idx": 22,
+      "title": "Artificial intelligence at assisted reproductive technology",
+      "pmid": "",
+      "doi": "10.1016/j.procs.2021.01.189",
+      "sources": [
+        "OpenAlex"
+      ],
+      "journal": "Procedia Computer Science",
+      "volume": "181",
+      "pages": "442-447",
+      "year": 2025,
+      "pubTypes": [
+        "Journal Article"
+      ],
+      "meshTerms": [],
+      "abstract": "Artificial intelligence at assisted reproductive technology."
+    },
+    {
+      "idx": 23,
+      "title": "Current applications of artificial intelligence in assisted reproductive technologies",
+      "pmid": "41378913",
+      "doi": "10.23736/s2724-606x.25.05754-9",
+      "sources": [
+        "PubMed"
+      ],
+      "journal": "Minerva obstetrics and gynecology",
+      "volume": "78",
+      "pages": "148-158",
+      "year": 2025,
+      "pubTypes": [
+        "Journal Article",
+        "Review"
+      ],
+      "meshTerms": [],
+      "abstract": "Current applications of artificial intelligence in assisted reproductive technologies."
+    },
+    {
+      "idx": 24,
+      "title": "Artificial Intelligence in Reproductive Medicine: Transforming Assisted Reproductive Technologies",
+      "pmid": "",
+      "doi": "10.46989/001c.137620",
+      "sources": [
+        "Crossref"
+      ],
+      "journal": "Journal of IVF-Worldwide",
+      "volume": "3",
+      "pages": "",
+      "year": 2025,
+      "pubTypes": [
+        "Journal Article"
+      ],
+      "meshTerms": [],
+      "abstract": "Artificial Intelligence in Reproductive Medicine: Transforming Assisted Reproductive Technologies."
+    },
+    {
+      "idx": 25,
+      "title": "Artificial Intelligence-Based Prediction of Student Academic Performance: An Explainable Machine Learning Approach to AI-Assisted Learning",
+      "pmid": "",
+      "doi": "10.51483/ijaiml.6.12s.2026.522-530",
+      "sources": [
+        "Crossref"
+      ],
+      "journal": "International Journal of Artificial Intelligence and Machine Learning",
+      "volume": "6",
+      "pages": "522-530",
+      "year": 2025,
+      "pubTypes": [
+        "Journal Article"
+      ],
+      "meshTerms": [],
+      "abstract": "Artificial Intelligence-Based Prediction of Student Academic Performance: An Explainable Machine Learning Approach to AI-Assisted Learning."
+    },
+    {
+      "idx": 26,
+      "title": "Artificial Intelligence for VLSI Reliability: A Comprehensive Review of Machine Learning, Deep Learning, and Explainable AI for Fault Prediction and Diagnosis",
+      "pmid": "",
+      "doi": "10.51483/ijaiml.6.11s.2026.1617-1628",
+      "sources": [
+        "Crossref"
+      ],
+      "journal": "International Journal of Artificial Intelligence and Machine Learning",
+      "volume": "6",
+      "pages": "1617-1628",
+      "year": 2025,
+      "pubTypes": [
+        "Journal Article",
+        "Review"
+      ],
+      "meshTerms": [],
+      "abstract": "Artificial Intelligence for VLSI Reliability: A Comprehensive Review of Machine Learning, Deep Learning, and Explainable AI for Fault Prediction and Diagnosis."
+    },
+    {
+      "idx": 27,
+      "title": "AI-DRIVEN EXPLAINABLE MACHINE LEARNING FOR ADVERSE DRUG REACTION PREDICTION USING GRAPH-BASED PHARMACOVIGILANCE SIGNALS",
+      "pmid": "",
+      "doi": "10.34218/ijaiml_04_01_006",
+      "sources": [
+        "Crossref"
+      ],
+      "journal": "INTERNATIONAL JOURNAL OF ARTIFICIAL INTELLIGENCE & MACHINE LEARNING",
+      "volume": "4",
+      "pages": "81-93",
+      "year": 2025,
+      "pubTypes": [
+        "Journal Article"
+      ],
+      "meshTerms": [],
+      "abstract": "AI-DRIVEN EXPLAINABLE MACHINE LEARNING FOR ADVERSE DRUG REACTION PREDICTION USING GRAPH-BASED PHARMACOVIGILANCE SIGNALS."
+    },
+    {
+      "idx": 28,
+      "title": "Unlocking the potential of artificial intelligence (AI) in reproductive medicine: the JARG collection on assisted reproductive technology (ART) and machine learning",
+      "pmid": "37480420",
+      "doi": "10.1007/s10815-023-02893-x",
+      "sources": [
+        "Crossref"
+      ],
+      "journal": "Journal of Assisted Reproduction and Genetics",
+      "volume": "40",
+      "pages": "2079-2080",
+      "year": 2023,
+      "pubTypes": [
+        "Editorial"
+      ],
+      "meshTerms": [
+        "Humans",
+        "Artificial Intelligence",
+        "Machine Learning",
+        "Reproductive Medicine",
+        "Reproductive Techniques, Assisted"
+      ],
+      "abstract": ""
+    },
+    {
+      "idx": 29,
+      "title": "Advancements and Challenges in Preimplantation Genetic Testing for Aneuploidies: In the Pathway to Non-Invasive Techniques",
+      "pmid": "39766880",
+      "doi": "10.3390/genes15121613",
+      "sources": [
+        "Europe PMC"
+      ],
+      "journal": "Genes",
+      "volume": "15",
+      "pages": "1613",
+      "year": 2025,
+      "pubTypes": [
+        "Journal Article",
+        "Review"
+      ],
+      "meshTerms": [],
+      "abstract": "Advancements and Challenges in Preimplantation Genetic Testing for Aneuploidies: In the Pathway to Non-Invasive Techniques."
+    },
+    {
+      "idx": 30,
+      "title": "Artificial Intelligence (AI) and Machine Learning (ML) Learning Applications",
+      "pmid": "",
+      "doi": "10.21275/mr26605211903",
+      "sources": [
+        "Crossref"
+      ],
+      "journal": "International Journal of Science and Research (IJSR)",
+      "volume": "",
+      "pages": "325-342",
+      "year": 2025,
+      "pubTypes": [
+        "Journal Article"
+      ],
+      "meshTerms": [],
+      "abstract": "Artificial Intelligence (AI) and Machine Learning (ML) Learning Applications."
+    }
+  ]
+}

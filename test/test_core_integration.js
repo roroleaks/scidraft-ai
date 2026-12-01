@@ -81,17 +81,19 @@ async function runTests() {
   // Direct isAllowedOrigin verification
   assert.strictEqual(s2Handler.isAllowedOrigin('https://scidraftai.vercel.app'), true);
   assert.strictEqual(s2Handler.isAllowedOrigin('http://localhost:3000'), true);
-  assert.strictEqual(s2Handler.isAllowedOrigin('https://preview-123.vercel.app'), true);
+  assert.strictEqual(s2Handler.isAllowedOrigin('https://scidraft-ai-preview-123.vercel.app'), true);
+  assert.strictEqual(s2Handler.isAllowedOrigin('https://preview-123.vercel.app'), false);
   assert.strictEqual(s2Handler.isAllowedOrigin('https://unauthorized-site.com'), false);
   console.log('  ✔ Origin allowlist matches legitimate domains and rejects unauthorized domains');
 
   // Rate Limiting test: mock IP hitting rate limit
+  const securityMod = require('../api/_security.js');
   const clientIp = '198.51.100.42';
-  s2Handler.ipRateLimits.set(clientIp, { count: 100, resetTime: Date.now() + 60000 });
+  securityMod.memoryBuckets.set(`s2:${clientIp}`, { count: 100, resetAt: Date.now() + 60000 });
   const reqThrottled = {
     method: 'GET',
     url: '/api/s2?query=test',
-    headers: { host: 'localhost:3000', 'x-forwarded-for': clientIp },
+    headers: { origin: 'http://localhost:3000', host: 'localhost:3000', 'x-forwarded-for': clientIp },
     socket: { remoteAddress: clientIp }
   };
   const resThrottled = mockResponse();
