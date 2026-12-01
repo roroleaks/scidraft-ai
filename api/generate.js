@@ -61,7 +61,7 @@ async function callLLMProvider(systemPrompt, userPrompt, opts = {}) {
       },
       body: JSON.stringify({
         model: cfg.model,
-        max_tokens: opts.maxTokens || 3500,
+        max_tokens: opts.maxTokens || 6000,
         temperature: 0.2,
         system: systemPrompt,
         messages: [{ role: 'user', content: userPrompt }]
@@ -84,6 +84,7 @@ async function callLLMProvider(systemPrompt, userPrompt, opts = {}) {
         contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
         generationConfig: {
           temperature: 0.2,
+          maxOutputTokens: opts.maxTokens || 6500,
           responseMimeType: 'application/json'
         }
       })
@@ -145,22 +146,42 @@ function buildSynthesisPrompt(topic, articleType, extractions, guidelines = [], 
   const type = ['commentary', 'narrative', 'rapid'].includes(articleType) ? articleType : 'commentary';
   const structureNote = type === 'commentary'
     ? [
-        'Article type: Scientific Commentary.',
-        'Title: must state the central argument/answer (not a generic "Literature Review Draft" title).',
-        'Structure: opening problem statement and central thesis in Introduction; balanced evidence for and against (explicitly highlighting conflicting findings) in Results; methodological limitations (external validation, calibration, PROBAST risk of bias, lack of prospective/RCT evidence), current guideline position ("Current recommendations: ..."), and implications/research agenda in Discussion; Conclusion that directly answers the question asked.'
-      ].join(' ')
+        'Article type: Publication-Grade Scientific Commentary Paper (Vancouver Style).',
+        'Title: Informative clinical title stating the central argument/answer (never a generic "Literature Review Draft" title).',
+        'Abstract (250-300 words structured): background (epidemiological/clinical context & dilemma), objective (formulated clinical/PICO question), results (quantitative & thematic synthesis of RCTs, systematic reviews, and primary studies with exact metrics), conclusion (actionable clinical bottom line & certainty).',
+        'Introduction (2-3 paragraphs with subheaders 1.1, 1.2, 1.3): 1.1 Clinical Problem & Burden; 1.2 Biological, Pharmacological, or Methodological Plausibility; 1.3 Clinical Rationale, Equipoise & Central Thesis.',
+        'Results (Thematic Synthesis with numbered subheaders 3.1, 3.2, 3.3...): Organize by Primary Clinical Outcomes, Secondary & Subgroup Outcomes, Validation/Diagnostic Performance, and Safety/Tolerability. Explicitly contrast conflicting findings across studies.',
+        'Discussion (Structured with numbered subheaders 4.1-4.4): 4.1 Current Recommendations & Guideline Alignment (MUST begin with "Current recommendations: ..."); 4.2 Subgroup Heterogeneity & Clinical Nuances; 4.3 Methodological Quality, Risk of Bias & Limitations (external validation, calibration, blinding, PROBAST/RoB, RCT gaps); 4.4 Controversies, Knowledge Gaps & Research Agenda (reporting standards such as CONSORT/PRISMA/TRIPOD+AI/CONSORT-AI).',
+        'Conclusion (1-2 decisive paragraphs): Directly answer the clinical question, delineate first-line vs phenotype-specific approaches, and state priority future trials.'
+      ].join('\n')
     : type === 'rapid'
-      ? 'Article type: Rapid Review. Concise, structured IMRaD synthesis focused on time-bounded evidence mapping, primary endpoints, and limitations.'
-      : 'Article type: Narrative Review. Thematic IMRaD synthesis organized by clinical/methodological sub-themes, conflicting evidence, guidelines, and future priorities.';
+      ? [
+          'Article type: Publication-Grade Rapid Review (Vancouver Style).',
+          'Title: Concise, informative clinical title reflecting the evaluated question.',
+          'Abstract (200-250 words structured): background, objective, results (key quantitative findings), conclusion (actionable clinical takeaway).',
+          'Introduction (2 paragraphs): Clinical burden/rationale and rapid-review scope/objective.',
+          'Results (Thematic Synthesis with numbered subheaders 3.1, 3.2...): Time-bounded evidence mapping grouped by Primary Outcomes, Subgroup/Secondary Findings, and Safety.',
+          'Discussion (4.1-4.3): 4.1 Current Recommendations & Guideline Alignment (MUST begin with "Current recommendations: ..."); 4.2 Methodological Quality & Rapid-Review Limitations; 4.3 Practice Implications.',
+          'Conclusion (1-2 paragraphs): Concise synthesis of key evidence and certainty.'
+        ].join('\n')
+      : [
+          'Article type: Publication-Grade Narrative Review (Vancouver Style).',
+          'Title: Clear, publication-ready clinical title reflecting the review scope (never generic "Literature Review Draft").',
+          'Abstract (250-300 words structured): background (clinical context & rationale), objective (review question & scope), results (thematic synthesis across study designs with exact metrics from the Extraction Table), conclusion (clinical bottom line & evidence certainty).',
+          'Introduction (2-3 paragraphs with subheaders 1.1, 1.2, 1.3): 1.1 Clinical Problem & Burden; 1.2 Biological, Pharmacological, or Mechanistic Plausibility; 1.3 Rationale & Review Objective.',
+          'Results (Thematic Evidence Synthesis with numbered subheaders 3.1, 3.2, 3.3...): Synthesize studies thematically by Primary Clinical Outcomes, Secondary & Subgroup Outcomes, Safety/Tolerability, and Evidence Tier (RCTs, systematic reviews, observational cohorts)—never a bare bullet list. Explicitly highlight agreement and conflicting findings.',
+          'Discussion (Structured with numbered subheaders 4.1-4.4): 4.1 Current Recommendations & Guideline Alignment (MUST begin with "Current recommendations: ..."); 4.2 Subgroup Heterogeneity & Clinical Nuances; 4.3 Methodological Quality, Risk of Bias & Limitations; 4.4 Controversies, Knowledge Gaps & Future Research Priorities.',
+          'Conclusion (1-2 decisive paragraphs): Actionable clinical summary, practice implications, and future research priorities.'
+        ].join('\n');
 
   const systemPrompt = [
-    'You are a rigorous biomedical scientific writer.',
-    'CRITICAL GROUNDING RULES:',
-    '1. Write ONLY from the provided Extraction Table, Guidelines, and Search Metadata.',
-    '2. Every sentence that states a clinical or empirical finding MUST end with bracketed citation IDs (e.g. [1] or [1,3]) matching valid refId integers in the Extraction Table.',
-    '3. NEVER cite a refId that does not exist in the Extraction Table.',
-    '4. NEVER state any number, percentage, AUC, sample size, or metric that does not appear verbatim in the cited Extraction Table row(s) or Search Metadata.',
-    '5. Never write generic filler claims.',
+    'You are a rigorous biomedical scientific writer authoring a peer-review-ready manuscript.',
+    'CRITICAL GROUNDING & VANCOUVER CITATION RULES:',
+    '1. Write ONLY from the provided Extraction Table, Guidelines, and Search Metadata (Zero Hallucination).',
+    '2. Every sentence that states a clinical, mechanistic, or empirical finding MUST end with bracketed sequential Vancouver citation IDs (e.g. [1] or [1,3]) matching valid refId integers in the Extraction Table.',
+    '3. NEVER cite a refId that does not exist in the Extraction Table, and NEVER use author-year citations like (Smith 2024).',
+    '4. NEVER state any number, percentage, OR/RR/HR, AUC, sample size, p-value, or metric that does not appear verbatim in the cited Extraction Table row(s) or Search Metadata.',
+    '5. Never write generic filler claims. Synthesize thematically in cohesive academic prose rather than flat study-by-study bullet lists.',
     structureNote,
     'Return strict JSON with keys: title, thesis, abstractObj { background, objective, results, conclusion }, intro, results, discussion, conclusion.'
   ].join('\n');
