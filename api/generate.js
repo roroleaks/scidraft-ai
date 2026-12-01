@@ -194,7 +194,7 @@ function buildSynthesisPrompt(topic, articleType, extractions, guidelines = [], 
     guidelines,
     searchMeta: queryMeta
   };
-  let userPrompt = `Synthesize the ${type} JSON from this extraction table:\n${JSON.stringify(payload, null, 2)}`;
+  let userPrompt = `Synthesize the ${type} JSON from this extraction table:\n${JSON.stringify(payload)}`;
   if (rejectionFeedback) {
     userPrompt += `\n\nPREVIOUS DRAFT REJECTED FOR GROUNDING ERRORS. Fix these exact issues:\n${rejectionFeedback}`;
   }
