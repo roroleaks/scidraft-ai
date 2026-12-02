@@ -283,3 +283,14 @@ test('synthesize: an incomplete first draft is retried, then reported as invalid
   assert.strictEqual(res.statusCode, 502);
   assert.strictEqual(res.json.reason, 'invalid_model_output');
 });
+
+test('expand mode: unverified sentences added by the expansion are dropped and the longer draft is kept', async () => {
+  const short = { title: 'T', abstractObj: {}, intro: 'Short intro.', results: 'The best model reached an ROC-AUC of 0.712 in 145 couples [1].', discussion: 'Brief discussion.', conclusion: 'Not ready.' };
+  const filler = Array.from({ length: 160 }, () => 'This argument interprets the same evidence in more depth without new facts.').join(' ');
+  const long = { ...short, discussion: filler + ' One model reached 99% accuracy in a cohort [1]. Another reached an AUC of 0.98 [2].' };
+  const res = makeRes();
+  await generateHandler(req({ mode: 'expand', topic: 'AI in IVF', articleType: 'commentary', extractions, synthesis: short }), res, { env, callLLM: async () => JSON.stringify(long) });
+  assert.strictEqual(res.json.expanded, true);
+  assert.ok(!/99% accuracy|0\.98/.test(res.json.synthesis.discussion), 'new unverified claims must be removed');
+  assert.ok(res.json.bodyWords >= 950);
+});
