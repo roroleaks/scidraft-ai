@@ -211,7 +211,7 @@ function buildSynthesisPrompt(topic, articleType, extractions, guidelines = [], 
         'results = "Appraisal of the Evidence" (3-4 thematic subsections numbered 3.1, 3.2, 3.3 ... whose headings you choose from what the evidence actually shows, e.g. discrimination versus clinical impact, validation and generalisability, decisive trials). Do NOT include fixed template headings such as Safety/Tolerability unless the table reports safety data.',
         `discussion = "Counterpoints, Implications & Research Agenda" with subsections: 4.1 Current recommendations (${recLine}); 4.2 The strongest counter-argument and how it is answered; 4.3 What would make these tools ready (concrete evidentiary criteria, e.g. external validation, calibration, prospective impact studies or randomized trials with live-birth outcomes, TRIPOD+AI/CONSORT-AI reporting); 4.4 Research agenda.`,
         'conclusion (1 paragraph): a direct answer to the question, consistent with the evidence presented.',
-        'LENGTH BUDGET (mandatory; count your words): intro 180-230 words; results 450-600 words, with every 3.x subsection containing at least 2 developed paragraphs that interpret (not just list) the evidence; discussion 320-420 words, with every 4.x subsection (except 4.1) containing at least one full paragraph; conclusion 100-140 words. Total body 1,050-1,350 words. A draft under 950 body words is incomplete.'
+        'LENGTH AND SHAPE (mandatory): intro = 2 paragraphs of 4-5 sentences (about 200 words); results = 3-4 subsections, EACH with 2 paragraphs of 4-6 sentences that interpret the evidence, not just list it (about 520 words); discussion = 4.1 plus 4.2-4.4, EACH of 4.2-4.4 a paragraph of 5-7 sentences (about 370 words); conclusion = 1 paragraph of 4-6 sentences (about 120 words). Total body 1,050-1,350 words; a draft under 950 body words is incomplete.'
       ].join('\n')
     : type === 'rapid'
       ? [
@@ -586,6 +586,51 @@ function verifySynthesisGrounding(synthesis, extractions, queryMeta = {}) {
   };
 }
 
+const LENGTH_TARGET = 950;
+const SECTION_TARGETS = { intro: 200, results: 520, discussion: 370, conclusion: 120 };
+
+function wordCount(text) {
+  return String(text || '').split(/\s+/).filter(Boolean).length;
+}
+
+function bodyWordCount(x) {
+  return ['intro', 'results', 'discussion', 'conclusion'].reduce((n, k) => n + wordCount(x && x[k]), 0);
+}
+
+function failCountOf(g) {
+  return g.invalidCitations.length + g.numericMismatches.length + g.ungroundedSentences.length
+    + (g.claimMismatches || []).length + (g.plausibilityOmissions || []).length;
+}
+
+// One expansion pass: deepen interpretation of the SAME evidence section by section.
+// The longer draft is kept only if it is actually longer and verifies no worse
+// (one extra flagged sentence is tolerated once the draft reaches the target length;
+// flagged sentences are still highlighted for the user).
+async function expandDraft({ llmCall, topic, articleType, extractions, guidelines, queryMeta, synthesis, grounding }) {
+  const gaps = Object.entries(SECTION_TARGETS)
+    .map(([k, target]) => ({ k, have: wordCount(synthesis[k]), target }))
+    .filter(g => g.have < g.target)
+    .map(g => `${g.k}: currently ${g.have} words, needs about ${g.target}`);
+  const instruction = [
+    `The previous draft has only ${bodyWordCount(synthesis)} body words; the required total is ${LENGTH_TARGET}-1,350.`,
+    gaps.length ? `Sections below target: ${gaps.join('; ')}.` : '',
+    'Rewrite the draft to reach the targets by deepening interpretation and critical appraisal of the SAME evidence: explain what each finding means, its design limitations, how findings agree or conflict, and why it matters for the central argument.',
+    'Add a second developed paragraph to each 3.x subsection and expand 4.2-4.4 into full paragraphs.',
+    'Add NO new facts, numbers, studies or citations beyond the extraction table; keep every existing citation valid and the same title, thesis and argument. Return the complete JSON.',
+    `Previous draft JSON:\n${JSON.stringify(synthesis)}`
+  ].filter(Boolean).join('\n');
+  const prompt = buildSynthesisPrompt(topic, articleType, extractions, guidelines, queryMeta, instruction);
+  const raw = await llmCall(prompt.systemPrompt, prompt.userPrompt);
+  const synthX = extractJsonPayload(raw);
+  const groundX = verifySynthesisGrounding(synthX, extractions, queryMeta);
+  const longer = bodyWordCount(synthX) > bodyWordCount(synthesis);
+  const tolerance = bodyWordCount(synthX) >= LENGTH_TARGET ? 1 : 0;
+  if (longer && failCountOf(groundX) <= failCountOf(grounding) + tolerance) {
+    return { synthesis: synthX, grounding: groundX, expanded: true };
+  }
+  return { synthesis, grounding, expanded: false };
+}
+
 async function readJsonBody(req) {
   if (req.body && typeof req.body === 'object') return req.body;
   return new Promise((resolve, reject) => {
@@ -729,8 +774,7 @@ async function generateHandler(req, res, deps = {}) {
           const grounding2 = verifySynthesisGrounding(synthesis2, extractions, queryMeta);
           regenerated = true;
           // Keep whichever draft has fewer verification failures.
-          const failCount = g => g.invalidCitations.length + g.numericMismatches.length + g.ungroundedSentences.length + (g.claimMismatches || []).length + (g.plausibilityOmissions || []).length;
-          if (failCount(grounding2) <= failCount(grounding)) {
+              if (failCountOf(grounding2) <= failCountOf(grounding)) {
             synthesis = synthesis2;
             grounding = grounding2;
           }
@@ -743,37 +787,51 @@ async function generateHandler(req, res, deps = {}) {
       res.statusCode = 200;
       res.setHeader('Content-Type', 'application/json; charset=utf-8');
       // Length guard for commentaries: one expansion pass (no new facts) if the body is too short
-      // and there is time left. The expanded draft is kept only if it verifies no worse.
-      const bodyWords = x => ['intro', 'results', 'discussion', 'conclusion']
-        .map(k => String((x && x[k]) || '')).join(' ').split(/\s+/).filter(Boolean).length;
+      // and there is time left. A further pass can be requested by the client with mode=expand.
       let expanded = false;
       let expansionError = null;
-      const failCountOf = g => g.invalidCitations.length + g.numericMismatches.length + g.ungroundedSentences.length + (g.claimMismatches || []).length + (g.plausibilityOmissions || []).length;
-      if (articleType === 'commentary' && !regenerated && bodyWords(synthesis) < 900 && remainingMs() >= 25000) {
+      if (articleType === 'commentary' && !regenerated && bodyWordCount(synthesis) < LENGTH_TARGET && remainingMs() >= 25000) {
         try {
-          const expandPrompt = buildSynthesisPrompt(topic, articleType, extractions, guidelines, queryMeta,
-            `The previous draft was only ${bodyWords(synthesis)} body words. Rewrite it to meet the LENGTH BUDGET by deepening interpretation and critical appraisal of the SAME evidence: add no new facts, numbers or citations beyond the extraction table, keep every existing citation valid, and keep the same argument.\nPrevious draft JSON:\n${JSON.stringify(synthesis)}`);
-          const rawX = await llmCall(expandPrompt.systemPrompt, expandPrompt.userPrompt);
-          const synthX = extractJsonPayload(rawX);
-          const groundX = verifySynthesisGrounding(synthX, extractions, queryMeta);
-          if (bodyWords(synthX) > bodyWords(synthesis) && failCountOf(groundX) <= failCountOf(grounding)) {
-            synthesis = synthX;
-            grounding = groundX;
-            expanded = true;
-          }
+          const x = await expandDraft({ llmCall, topic, articleType, extractions, guidelines, queryMeta, synthesis, grounding });
+          if (x.expanded) { synthesis = x.synthesis; grounding = x.grounding; expanded = true; }
         } catch (xErr) {
           expansionError = xErr.message || 'Expansion failed';
         }
       }
       const rowFlags = {};
       extractions.forEach(row => { if (row.plausibility_flag) rowFlags[row.refId] = row.plausibility_flag; });
-      res.end(JSON.stringify({ synthesis, grounding, regenerated, regenerationError, expanded, expansionError, bodyWords: bodyWords(synthesis), rowFlags }));
+      res.end(JSON.stringify({ synthesis, grounding, regenerated, regenerationError, expanded, expansionError, bodyWords: bodyWordCount(synthesis), rowFlags }));
+      return;
+    }
+
+    if (mode === 'expand') {
+      const topic = String(body.topic || '').trim();
+      const articleType = String(body.articleType || 'commentary').trim();
+      const extractions = Array.isArray(body.extractions) ? body.extractions : [];
+      const guidelines = Array.isArray(body.guidelines) ? body.guidelines : [];
+      const queryMeta = body.queryMeta || {};
+      const synthesis = body.synthesis && typeof body.synthesis === 'object' ? body.synthesis : null;
+      if (!topic || !extractions.length || !synthesis) {
+        res.statusCode = 400;
+        res.setHeader('Content-Type', 'application/json; charset=utf-8');
+        res.end(JSON.stringify({ error: 'topic, extractions and synthesis are required' }));
+        return;
+      }
+      extractions.forEach(row => {
+        const flag = plausibilityFlagForRow(row);
+        if (flag) row.plausibility_flag = flag;
+      });
+      const grounding = verifySynthesisGrounding(synthesis, extractions, queryMeta);
+      const x = await expandDraft({ llmCall, topic, articleType, extractions, guidelines, queryMeta, synthesis, grounding });
+      res.statusCode = 200;
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      res.end(JSON.stringify({ synthesis: x.synthesis, grounding: x.grounding, expanded: x.expanded, bodyWords: bodyWordCount(x.synthesis) }));
       return;
     }
 
     res.statusCode = 400;
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
-    res.end(JSON.stringify({ error: 'Invalid mode; expected extract or synthesize' }));
+    res.end(JSON.stringify({ error: 'Invalid mode; expected extract, synthesize or expand' }));
   } catch (err) {
     res.statusCode = err.status || 502;
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
@@ -798,4 +856,5 @@ module.exports.buildSynthesisPrompt = buildSynthesisPrompt;
 module.exports.verifySynthesisGrounding = verifySynthesisGrounding;
 module.exports.plausibilityFlagForRow = plausibilityFlagForRow;
 module.exports.numberWordsToDigits = numberWordsToDigits;
+module.exports.bodyWordCount = bodyWordCount;
 module.exports.callLLMProvider = callLLMProvider;

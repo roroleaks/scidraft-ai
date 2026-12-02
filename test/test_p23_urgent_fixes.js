@@ -249,3 +249,18 @@ test('verifier: "non-randomised" is not read as a claim of randomization', () =>
   const g = generateHandler.verifySynthesisGrounding({ abstractObj: {}, intro: '', discussion: '', conclusion: '', results: 'An observational study reported that pregnancy rose from 0.452 to 0.512 (p < 0.001), despite its non‑randomised design [1].' }, rows);
   assert.strictEqual(g.claimMismatches.length, 0, JSON.stringify(g.claimMismatches));
 });
+
+test('expand mode: returns the longer draft only when it verifies no worse', async () => {
+  const short = { title: 'T', abstractObj: {}, intro: 'Short intro.', results: 'The best model reached an ROC-AUC of 0.712 in 145 couples [1].', discussion: '', conclusion: 'Not ready.' };
+  const long = { ...short, discussion: Array.from({ length: 160 }, () => 'This argument interprets the same evidence in more depth without new facts.').join(' ') };
+  const res = makeRes();
+  await generateHandler(req({ mode: 'expand', topic: 'AI in IVF', articleType: 'commentary', extractions, synthesis: short }), res, { env, callLLM: async () => JSON.stringify(long) });
+  assert.strictEqual(res.statusCode, 200);
+  assert.strictEqual(res.json.expanded, true);
+  assert.ok(res.json.bodyWords >= 950);
+  const bad = { ...long, results: 'The model reached an AUC of 0.99 in 145 couples [1].' };
+  const res2 = makeRes();
+  await generateHandler(req({ mode: 'expand', topic: 'AI in IVF', articleType: 'commentary', extractions, synthesis: short }), res2, { env, callLLM: async () => JSON.stringify({ ...bad, intro: 'Accuracy was 99% [2].' }) });
+  assert.strictEqual(res2.json.expanded, false);
+  assert.strictEqual(res2.json.synthesis.title, 'T');
+});

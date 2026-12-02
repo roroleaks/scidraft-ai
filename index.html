@@ -569,6 +569,52 @@ button.secondary:disabled { opacity: .55; cursor: not-allowed; }
 .good-note { background: var(--good-bg); border-left: 4px solid var(--good); color: #14532d; padding: 10px 14px; border-radius: 0 8px 8px 0; margin-top: 10px; font-size: .88rem; line-height: 1.45; }
 
 /* ═══════════════════════════════════════════════════
+   LINE ICONS (replace emoji; inherit text colour)
+═══════════════════════════════════════════════════ */
+.ic { width: 1.05em; height: 1.05em; vertical-align: -0.16em; flex-shrink: 0; stroke-width: 2; }
+.ic-wrap { display: inline-flex; align-items: center; line-height: 1; }
+
+/* ═══════════════════════════════════════════════════
+   STEP 4 WAITING ANIMATION
+═══════════════════════════════════════════════════ */
+.gen-progress { font-family: var(--font-ui, Inter, system-ui, sans-serif); text-align: center; padding: 28px 16px 22px; color: var(--ink); }
+.gen-anim { width: 190px; max-width: 70%; height: auto; display: block; margin: 0 auto 10px; }
+.gen-sheet { fill: #fff; stroke: var(--accent); stroke-width: 2.5; }
+.gen-fold { fill: none; stroke: var(--accent); stroke-width: 2; opacity: .6; }
+.gen-line { stroke: var(--accent); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 70; stroke-dashoffset: 70; opacity: .85;
+  animation: gen-write 4.8s ease-in-out infinite; }
+.gen-line.l2 { animation-delay: .45s; } .gen-line.l3 { animation-delay: .9s; } .gen-line.l4 { animation-delay: 1.35s; }
+.gen-line.l5 { animation-delay: 1.8s; } .gen-line.l6 { animation-delay: 2.25s; }
+@keyframes gen-write { 0% { stroke-dashoffset: 70; } 30%, 78% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+.gen-lens { fill: rgba(15,107,107,.08); stroke: var(--accent-dark, #0b5555); stroke-width: 3; stroke-linecap: round;
+  animation: gen-scan 4.8s ease-in-out infinite; }
+@keyframes gen-scan { 0% { transform: translate(60px, 34px); } 25% { transform: translate(104px, 46px); }
+  50% { transform: translate(62px, 70px); } 75% { transform: translate(100px, 90px); } 100% { transform: translate(60px, 34px); } }
+.gen-dot { fill: var(--accent); opacity: .25; animation: gen-pulse 2.4s ease-in-out infinite; }
+.gen-dot.d2 { animation-delay: .8s; } .gen-dot.d3 { animation-delay: 1.6s; }
+@keyframes gen-pulse { 0%, 100% { opacity: .15; transform: scale(1); } 50% { opacity: .6; } }
+.gen-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 14px; }
+.gen-steps { list-style: none; margin: 0 auto 14px; padding: 0; max-width: 440px; text-align: left; display: grid; gap: 8px; }
+.gen-steps li { display: flex; gap: 10px; align-items: flex-start; padding: 8px 12px; border: 1px solid var(--border); border-radius: 10px; background: #fff; }
+.gen-steps li strong { display: block; font-size: .9rem; }
+.gen-steps li small { display: block; font-size: .78rem; color: var(--muted); margin-top: 1px; }
+.gen-step-mark { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--border); flex-shrink: 0; margin-top: 2px; position: relative; }
+.gen-steps li.active { border-color: var(--accent); background: var(--accent-light, #e6f2f2); }
+.gen-steps li.active .gen-step-mark { border-color: var(--accent); border-top-color: transparent; animation: gen-spin .9s linear infinite; }
+@keyframes gen-spin { to { transform: rotate(360deg); } }
+.gen-steps li.done .gen-step-mark { background: var(--good, #15803d); border-color: var(--good, #15803d); }
+.gen-steps li.done .gen-step-mark::after { content: ""; position: absolute; left: 4px; top: 1px; width: 5px; height: 9px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.gen-steps li.skipped { opacity: .55; }
+.gen-steps li.skipped .gen-step-mark { border-style: dashed; }
+.gen-status { font-size: .86rem; color: var(--ink); min-height: 1.3em; }
+.gen-elapsed { font-size: .76rem; color: var(--muted); margin-top: 4px; font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) {
+  .gen-line, .gen-lens, .gen-dot, .gen-steps li.active .gen-step-mark { animation: none; }
+  .gen-line { stroke-dashoffset: 0; }
+  .gen-lens { transform: translate(84px, 58px); }
+}
+
+/* ═══════════════════════════════════════════════════
    PAPER PREVIEW (serif academic style)
 ═══════════════════════════════════════════════════ */
 .paper-preview {
