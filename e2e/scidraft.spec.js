@@ -271,4 +271,43 @@ test.describe('SciDraft AI E2E', () => {
     await expect(preview.locator('mark.ungrounded-claim')).toHaveCount(1);
     await expect(page.locator('#review-engine-report')).toContainText('Unverified Claim');
   });
+  test('8. Emoji replaced by line icons; Step 4 shows the waiting animation and expands a short draft', async ({ page }) => {
+    test.setTimeout(45000);
+    await mockApiRoutes(page, 'ok');
+    await page.route('**/api/config', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ llmConfigured: true, llmProvider: 'openai_compatible', scholarConfigured: false }) }));
+    const modes = [];
+    const longText = Array.from({ length: 120 }, () => 'This paragraph interprets the same evidence in more depth [1].').join(' ');
+    await page.route('**/api/generate', async route => {
+      const body = JSON.parse(route.request().postData() || '{}');
+      modes.push(body.mode);
+      await new Promise(r => setTimeout(r, 1500));
+      if (body.mode === 'extract') {
+        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ extractions: body.papers.map((p, i) => ({ refId: i + 1, design: 'Retrospective cohort' })) }) });
+      }
+      const base = { title: 'Short draft', thesis: 't', abstractObj: { background: 'b', objective: 'o', results: 'r', conclusion: 'c' }, intro: 'Intro [1].', results: 'Results [1].', discussion: 'Current recommendations: No society guideline addressing this question was retrieved.', conclusion: 'Not ready.' };
+      const grounding = { passed: true, groundedCount: 3, totalCount: 3, invalidCitations: [], numericMismatches: [], ungroundedSentences: [], claimMismatches: [], plausibilityOmissions: [] };
+      if (body.mode === 'synthesize') {
+        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ synthesis: base, grounding, regenerated: false, expanded: false, bodyWords: 12 }) });
+      }
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ synthesis: { ...base, title: 'Expanded draft', results: longText }, grounding, expanded: true, bodyWords: 980 }) });
+    });
+
+    await page.goto('/');
+    const leftover = await page.evaluate(() => {
+      const re = /[\u{1F300}-\u{1FAFF}\u2600-\u26FF\u2705\u274C\u2B55]/u;
+      return [...document.querySelectorAll('body *')].filter(el => el.offsetParent !== null && [...el.childNodes].some(n => n.nodeType === 3 && re.test(n.nodeValue))).map(el => el.textContent.trim().slice(0, 40));
+    });
+    expect(leftover).toEqual([]);
+    expect(await page.locator('svg.ic').count()).toBeGreaterThan(5);
+
+    await page.fill('#topic-input', 'Are current AI models ready to predict IVF outcomes?');
+    await page.click('#start-btn');
+    await expect(page.locator('#banner-count')).toContainText('Completed in', { timeout: 15000 });
+    await page.click('#step3-actions .btn-sticky-cta');
+    await expect(page.locator('.gen-progress')).toBeVisible();
+    await expect(page.locator('.gen-steps li')).toHaveCount(4);
+    await expect(page.locator('.gen-steps li.active')).toHaveCount(1);
+    await expect(page.locator('#paper-preview')).toContainText('Expanded draft', { timeout: 30000 });
+    expect(modes).toContain('expand');
+  });
 });
