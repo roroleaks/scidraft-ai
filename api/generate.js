@@ -628,7 +628,10 @@ async function expandDraft({ llmCall, topic, articleType, extractions, guideline
   if (longer && failCountOf(groundX) <= failCountOf(grounding) + tolerance) {
     return { synthesis: synthX, grounding: groundX, expanded: true };
   }
-  return { synthesis, grounding, expanded: false };
+  return {
+    synthesis, grounding, expanded: false,
+    rejected: { wordsBefore: bodyWordCount(synthesis), wordsAfter: bodyWordCount(synthX), failsBefore: failCountOf(grounding), failsAfter: failCountOf(groundX) }
+  };
 }
 
 async function readJsonBody(req) {
@@ -825,7 +828,7 @@ async function generateHandler(req, res, deps = {}) {
       const x = await expandDraft({ llmCall, topic, articleType, extractions, guidelines, queryMeta, synthesis, grounding });
       res.statusCode = 200;
       res.setHeader('Content-Type', 'application/json; charset=utf-8');
-      res.end(JSON.stringify({ synthesis: x.synthesis, grounding: x.grounding, expanded: x.expanded, bodyWords: bodyWordCount(x.synthesis) }));
+      res.end(JSON.stringify({ synthesis: x.synthesis, grounding: x.grounding, expanded: x.expanded, bodyWords: bodyWordCount(x.synthesis), rejected: x.rejected || null }));
       return;
     }
 
