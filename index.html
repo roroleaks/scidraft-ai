@@ -575,8 +575,12 @@ button.secondary:disabled { opacity: .55; cursor: not-allowed; }
   font-family: 'Times New Roman', Times, serif;
   color: #111; line-height: 1.85; background: #fff;
   padding: 2.5rem 3rem; border: 1px solid #ddd; border-radius: 8px;
-  max-height: 70vh; overflow-y: auto;
+  overflow-wrap: anywhere;
 }
+/* Compact Step 3 cards: keep title, design, relevance and actions; details stay one click away */
+#paper-cards.compact .card-detail { display: none !important; }
+#paper-cards.compact .paper-card { padding-top: 12px; padding-bottom: 12px; }
+#paper-cards.compact .htag-container { margin-top: 6px; }
 .paper-preview h1 { font-size: 1.2rem; font-weight: 700; text-align: center; margin-bottom: .5rem; }
 .paper-preview .p-meta { text-align: center; font-size: .8rem; color: #444; margin-bottom: 1rem; }
 .paper-preview hr { border: none; border-top: 1px solid #bbb; margin: 1rem 0; }
@@ -745,7 +749,8 @@ button.secondary:disabled { opacity: .55; cursor: not-allowed; }
     width: 100%;
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-start;
+    gap: 10px;
     padding: 11px 14px;
     min-height: 44px;
     box-sizing: border-box;
@@ -1188,6 +1193,7 @@ button.secondary:disabled { opacity: .55; cursor: not-allowed; }
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
           <button type="button" class="secondary" onclick="bulkSetInclusion(true)" style="font-size:.78rem;padding:4px 12px">✔ Include All</button>
           <button type="button" class="secondary" onclick="excludeLowRelevance(50)" style="font-size:.78rem;padding:4px 12px">⚡ Exclude Low Relevance (&lt;50%)</button>
+          <button type="button" class="secondary" id="card-view-toggle" aria-pressed="true" onclick="setCardView(!STATE.compactCards)" style="font-size:.78rem;padding:4px 12px">☰ Detailed view</button>
         </div>
       </div>
 
