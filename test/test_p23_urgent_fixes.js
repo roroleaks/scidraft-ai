@@ -49,7 +49,7 @@ test('verifier: comma-grouped and trailing-zero numbers still match', () => {
 
 test('synthesize: a failed repair call keeps the first draft instead of returning 502', async () => {
   let calls = 0;
-  const first = { title: 'T', abstractObj: {}, intro: '', results: 'Accuracy was 99% in the cohort [1].', discussion: '', conclusion: '' };
+  const first = { title: 'T', abstractObj: {}, intro: 'Intro text here.', results: 'Accuracy was 99% in the cohort [1].', discussion: 'Discussion text here.', conclusion: 'Conclusion text here.' };
   const callLLM = async () => {
     calls++;
     if (calls === 1) return JSON.stringify(first);
@@ -65,7 +65,7 @@ test('synthesize: a failed repair call keeps the first draft instead of returnin
 
 test('synthesize: uncited-only failures do not spend a second provider call', async () => {
   let calls = 0;
-  const callLLM = async () => { calls++; return JSON.stringify({ title: 'T', abstractObj: {}, intro: '', results: 'A retrospective cohort reported moderate discrimination.', discussion: '', conclusion: '' }); };
+  const callLLM = async () => { calls++; return JSON.stringify({ title: 'T', abstractObj: {}, intro: 'Intro text here.', results: 'A retrospective cohort reported moderate discrimination.', discussion: 'Discussion text here.', conclusion: 'Conclusion text here.' }); };
   const res = makeRes();
   await generateHandler(req({ mode: 'synthesize', topic: 'AI in IVF', extractions }), res, { env, callLLM, requestBudgetMs: 20000 });
   assert.strictEqual(res.statusCode, 200);
@@ -125,7 +125,7 @@ test('compactAbstractForLLM keeps RESULTS and CONCLUSIONS when shortening', asyn
 
 test('synthesize: repair pass is skipped when the request deadline is too close (no 504)', async () => {
   let calls = 0;
-  const callLLM = async () => { calls++; return JSON.stringify({ title: 'T', abstractObj: {}, intro: '', results: 'Accuracy was 99% in the cohort [1].', discussion: '', conclusion: '' }); };
+  const callLLM = async () => { calls++; return JSON.stringify({ title: 'T', abstractObj: {}, intro: 'Intro text here.', results: 'Accuracy was 99% in the cohort [1].', discussion: 'Discussion text here.', conclusion: 'Conclusion text here.' }); };
   const res = makeRes();
   await generateHandler(req({ mode: 'synthesize', topic: 'AI in IVF', extractions }), res, { env, callLLM, requestBudgetMs: 10000 });
   assert.strictEqual(res.statusCode, 200);
@@ -224,7 +224,7 @@ test('verifier: implausibly high metrics require an explicit caution', () => {
 });
 
 test('synthesize: short commentary gets one expansion pass that is kept only if it verifies', async () => {
-  const short = { title: 'T', abstractObj: {}, intro: 'Short intro.', results: 'The best model reached an ROC-AUC of 0.712 in 145 couples [1].', discussion: '', conclusion: 'Not ready.' };
+  const short = { title: 'T', abstractObj: {}, intro: 'Short intro.', results: 'The best model reached an ROC-AUC of 0.712 in 145 couples [1].', discussion: 'Brief discussion.', conclusion: 'Not ready.' };
   const long = { ...short, discussion: Array.from({ length: 60 }, () => 'This argument interprets the same evidence in more depth without new facts.').join(' ') };
   let calls = 0;
   const callLLM = async () => { calls++; return JSON.stringify(calls === 1 ? short : long); };
@@ -251,7 +251,7 @@ test('verifier: "non-randomised" is not read as a claim of randomization', () =>
 });
 
 test('expand mode: returns the longer draft only when it verifies no worse', async () => {
-  const short = { title: 'T', abstractObj: {}, intro: 'Short intro.', results: 'The best model reached an ROC-AUC of 0.712 in 145 couples [1].', discussion: '', conclusion: 'Not ready.' };
+  const short = { title: 'T', abstractObj: {}, intro: 'Short intro.', results: 'The best model reached an ROC-AUC of 0.712 in 145 couples [1].', discussion: 'Brief discussion.', conclusion: 'Not ready.' };
   const long = { ...short, discussion: Array.from({ length: 160 }, () => 'This argument interprets the same evidence in more depth without new facts.').join(' ') };
   const res = makeRes();
   await generateHandler(req({ mode: 'expand', topic: 'AI in IVF', articleType: 'commentary', extractions, synthesis: short }), res, { env, callLLM: async () => JSON.stringify(long) });
@@ -263,4 +263,23 @@ test('expand mode: returns the longer draft only when it verifies no worse', asy
   await generateHandler(req({ mode: 'expand', topic: 'AI in IVF', articleType: 'commentary', extractions, synthesis: short }), res2, { env, callLLM: async () => JSON.stringify({ ...bad, intro: 'Accuracy was 99% [2].' }) });
   assert.strictEqual(res2.json.expanded, false);
   assert.strictEqual(res2.json.synthesis.title, 'T');
+});
+
+test('synthesize: a repair pass that drops body sections never replaces the complete draft', async () => {
+  const full = { title: 'Full', abstractObj: {}, intro: 'Intro text here.', results: 'Accuracy was 99% in the cohort [1].', discussion: 'Discussion text here.', conclusion: 'Conclusion text here.' };
+  const truncated = { title: 'Truncated', thesis: 't', abstractObj: { background: 'b' } };
+  let calls = 0;
+  const callLLM = async () => { calls++; return JSON.stringify(calls === 1 ? full : truncated); };
+  const res = makeRes();
+  await generateHandler(req({ mode: 'synthesize', topic: 'AI in IVF', articleType: 'narrative', extractions }), res, { env, callLLM });
+  assert.strictEqual(res.statusCode, 200);
+  assert.strictEqual(res.json.synthesis.title, 'Full');
+});
+
+test('synthesize: an incomplete first draft is retried, then reported as invalid output', async () => {
+  const truncated = { title: 'Truncated', abstractObj: {} };
+  const res = makeRes();
+  await generateHandler(req({ mode: 'synthesize', topic: 'AI in IVF', extractions }), res, { env, callLLM: async () => JSON.stringify(truncated) });
+  assert.strictEqual(res.statusCode, 502);
+  assert.strictEqual(res.json.reason, 'invalid_model_output');
 });

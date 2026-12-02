@@ -597,6 +597,14 @@ function bodyWordCount(x) {
   return ['intro', 'results', 'discussion', 'conclusion'].reduce((n, k) => n + wordCount(x && x[k]), 0);
 }
 
+// A usable draft has every body section and a minimum length; shorter "drafts" that
+// merely have fewer flagged sentences must never replace a complete one.
+function isCompleteDraft(x, minWords = 0) {
+  if (!x || typeof x !== 'object') return false;
+  const sectionsPresent = ['intro', 'results', 'discussion', 'conclusion'].every(k => wordCount(x[k]) >= 2);
+  return sectionsPresent && bodyWordCount(x) >= minWords;
+}
+
 function failCountOf(g) {
   return g.invalidCitations.length + g.numericMismatches.length + g.ungroundedSentences.length
     + (g.claimMismatches || []).length + (g.plausibilityOmissions || []).length;
@@ -625,7 +633,7 @@ async function expandDraft({ llmCall, topic, articleType, extractions, guideline
   const groundX = verifySynthesisGrounding(synthX, extractions, queryMeta);
   const longer = bodyWordCount(synthX) > bodyWordCount(synthesis);
   const tolerance = bodyWordCount(synthX) >= LENGTH_TARGET ? 1 : 0;
-  if (longer && failCountOf(groundX) <= failCountOf(grounding) + tolerance) {
+  if (longer && isCompleteDraft(synthX) && failCountOf(groundX) <= failCountOf(grounding) + tolerance) {
     return { synthesis: synthX, grounding: groundX, expanded: true };
   }
   return {
@@ -745,6 +753,22 @@ async function generateHandler(req, res, deps = {}) {
       let prompt = buildSynthesisPrompt(topic, articleType, extractions, guidelines, queryMeta);
       let raw = await llmCall(prompt.systemPrompt, prompt.userPrompt);
       let synthesis = extractJsonPayload(raw);
+      if (!isCompleteDraft(synthesis)) {
+        if (remainingMs() < 22000) {
+          const e = new Error('The AI returned an incomplete draft (missing sections)');
+          e.status = 502;
+          throw e;
+        }
+        const retryPrompt = buildSynthesisPrompt(topic, articleType, extractions, guidelines, queryMeta,
+          'The previous answer was incomplete. Return the COMPLETE JSON with non-empty title, thesis, abstractObj, intro, results, discussion and conclusion, meeting the length requirements.');
+        raw = await llmCall(retryPrompt.systemPrompt, retryPrompt.userPrompt);
+        synthesis = extractJsonPayload(raw);
+        if (!isCompleteDraft(synthesis)) {
+          const e = new Error('The AI returned an incomplete draft (missing sections)');
+          e.status = 502;
+          throw e;
+        }
+      }
       let grounding = verifySynthesisGrounding(synthesis, extractions, queryMeta);
       let regenerated = false;
 
@@ -777,7 +801,7 @@ async function generateHandler(req, res, deps = {}) {
           const grounding2 = verifySynthesisGrounding(synthesis2, extractions, queryMeta);
           regenerated = true;
           // Keep whichever draft has fewer verification failures.
-              if (failCountOf(grounding2) <= failCountOf(grounding)) {
+              if (isCompleteDraft(synthesis2, Math.floor(bodyWordCount(synthesis) * 0.6)) && failCountOf(grounding2) <= failCountOf(grounding)) {
             synthesis = synthesis2;
             grounding = grounding2;
           }
@@ -843,7 +867,7 @@ async function generateHandler(req, res, deps = {}) {
       payload.reason = 'provider_rate_limited';
       payload.retryAfterSec = Number.isFinite(err.retryAfterSec) ? Math.ceil(err.retryAfterSec) : 20;
       res.setHeader('Retry-After', String(payload.retryAfterSec));
-    } else if (err instanceof SyntaxError || /did not return JSON/i.test(payload.error)) {
+    } else if (err instanceof SyntaxError || /did not return JSON|incomplete draft/i.test(payload.error)) {
       payload.reason = 'invalid_model_output';
     }
     res.end(JSON.stringify(payload));
@@ -860,4 +884,5 @@ module.exports.verifySynthesisGrounding = verifySynthesisGrounding;
 module.exports.plausibilityFlagForRow = plausibilityFlagForRow;
 module.exports.numberWordsToDigits = numberWordsToDigits;
 module.exports.bodyWordCount = bodyWordCount;
+module.exports.isCompleteDraft = isCompleteDraft;
 module.exports.callLLMProvider = callLLMProvider;
