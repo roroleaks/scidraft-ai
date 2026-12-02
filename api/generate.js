@@ -610,6 +610,38 @@ function failCountOf(g) {
     + (g.claimMismatches || []).length + (g.plausibilityOmissions || []).length;
 }
 
+function normSentence(t) {
+  return String(t || '').replace(/\[[\d,\s\-–]+\]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+}
+
+function flaggedSentencesOf(g) {
+  return [...new Set([
+    ...(g.ungroundedSentences || []),
+    ...(g.invalidCitations || []).map(x => x.sentence),
+    ...(g.numericMismatches || []).map(x => x.sentence),
+    ...(g.claimMismatches || []).map(x => x.sentence),
+    ...(g.plausibilityOmissions || []).map(x => x.sentence)
+  ].filter(Boolean))];
+}
+
+function dropNewFlaggedSentences(synthX, previous, groundX) {
+  const prevText = normSentence(['intro', 'results', 'discussion', 'conclusion', 'abstractObj']
+    .map(k => typeof previous[k] === 'object' ? JSON.stringify(previous[k]) : String(previous[k] || '')).join(' '));
+  const toDrop = flaggedSentencesOf(groundX).filter(sent => !prevText.includes(normSentence(sent).slice(0, 80)));
+  if (!toDrop.length) return synthX;
+  const clean = text => {
+    let out = String(text || '');
+    toDrop.forEach(sent => { out = out.split(sent).join(''); });
+    return out.replace(/[ \t]{2,}/g, ' ').replace(/ +\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+  };
+  const next = { ...synthX };
+  ['intro', 'results', 'discussion', 'conclusion'].forEach(k => { next[k] = clean(next[k]); });
+  if (next.abstractObj && typeof next.abstractObj === 'object') {
+    next.abstractObj = Object.fromEntries(Object.entries(next.abstractObj).map(([k, v]) => [k, clean(v)]));
+  }
+  return next;
+}
+
 // One expansion pass: deepen interpretation of the SAME evidence section by section.
 // The longer draft is kept only if it is actually longer and verifies no worse
 // (one extra flagged sentence is tolerated once the draft reaches the target length;
@@ -629,8 +661,15 @@ async function expandDraft({ llmCall, topic, articleType, extractions, guideline
   ].filter(Boolean).join('\n');
   const prompt = buildSynthesisPrompt(topic, articleType, extractions, guidelines, queryMeta, instruction);
   const raw = await llmCall(prompt.systemPrompt, prompt.userPrompt);
-  const synthX = extractJsonPayload(raw);
-  const groundX = verifySynthesisGrounding(synthX, extractions, queryMeta);
+  let synthX = extractJsonPayload(raw);
+  let groundX = verifySynthesisGrounding(synthX, extractions, queryMeta);
+  // Sentences that the expansion ADDED and that fail verification are removed, so the
+  // draft grows only with verified text (sentences already in the previous draft are kept
+  // and stay highlighted as before).
+  if (isCompleteDraft(synthX) && failCountOf(groundX) > failCountOf(grounding)) {
+    synthX = dropNewFlaggedSentences(synthX, synthesis, groundX);
+    groundX = verifySynthesisGrounding(synthX, extractions, queryMeta);
+  }
   const longer = bodyWordCount(synthX) > bodyWordCount(synthesis);
   const tolerance = bodyWordCount(synthX) >= LENGTH_TARGET ? 1 : 0;
   if (longer && isCompleteDraft(synthX) && failCountOf(groundX) <= failCountOf(grounding) + tolerance) {
